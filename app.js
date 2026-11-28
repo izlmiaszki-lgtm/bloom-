@@ -4,15 +4,26 @@ function load(key, fallback) {
   catch (e) { return fallback; }
 }
 function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+var now = new Date();
+var todayStr = ymd(now);
+var currentPage = "home";
+var currentFilter = "today";
 
 // ===== Navigasi =====
 function showPage(name) {
+  currentPage = name;
   document.querySelectorAll(".page").forEach(function (p) {
     p.hidden = p.id !== "page-" + name;
   });
   document.querySelectorAll(".nav button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.page === name || (name === "focus" && b.dataset.page === "home"));
   });
+  $("#fab").hidden = !(name === "home" || name === "plan");
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".nav button").forEach(function (b) {
@@ -22,9 +33,6 @@ $("#just-start").addEventListener("click", function () { showPage("focus"); });
 $("#focus-back").addEventListener("click", function () { showPage("home"); });
 
 // ===== Sapaan, tanggal, deretan hari =====
-var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-var now = new Date();
 var jam = now.getHours();
 var sapa = jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
 $("#greeting-text").textContent = sapa + " 🌱";
@@ -32,8 +40,7 @@ $("#date-text").textContent = hari[now.getDay()] + ", " + now.getDate() + " " + 
 
 (function buildWeek() {
   var start = new Date(now);
-  var diff = (now.getDay() + 6) % 7; // mundur ke hari Senin
-  start.setDate(now.getDate() - diff);
+  start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
   var html = "";
   for (var i = 0; i < 7; i++) {
     var d = new Date(start);
@@ -45,65 +52,188 @@ $("#date-text").textContent = hari[now.getDay()] + ", " + now.getDate() + " " + 
   $("#week").innerHTML = html;
 })();
 
-// ===== Tugas =====
-var listEl = $("#task-list");
-var inputEl = $("#task-input");
-
-function renderTasks() {
-  var tasks = load("bloom_tasks", []);
-  listEl.innerHTML = "";
-  var done = 0;
-  tasks.forEach(function (t, i) {
-    if (t.done) done++;
-    var li = document.createElement("li");
-    if (t.done) li.className = "done";
-
-    var check = document.createElement("button");
-    check.className = "check";
-    check.textContent = t.done ? "✓" : "";
-    check.setAttribute("aria-label", "Tandai selesai");
-    check.addEventListener("click", function () {
-      var cur = load("bloom_tasks", []);
-      cur[i].done = !cur[i].done;
-      save("bloom_tasks", cur);
-      renderTasks();
-    });
-
-    var label = document.createElement("span");
-    label.className = "label";
-    label.textContent = t.text;
-
-    var del = document.createElement("button");
-    del.className = "del";
-    del.textContent = "✕";
-    del.setAttribute("aria-label", "Hapus");
-    del.addEventListener("click", function () {
-      var cur = load("bloom_tasks", []);
-      cur.splice(i, 1);
-      save("bloom_tasks", cur);
-      renderTasks();
-    });
-
-    li.appendChild(check);
-    li.appendChild(label);
-    li.appendChild(del);
-    listEl.appendChild(li);
+// ===== Data tugas =====
+function getTasks() {
+  var t = load("bloom_tasks", []);
+  var changed = false;
+  t.forEach(function (x, i) {
+    if (!x.id) { x.id = Date.now() + i; changed = true; }
+    if (!x.priority) { x.priority = "medium"; changed = true; }
+    if (x.date === undefined) { x.date = ""; changed = true; }
+    if (x.est === undefined) { x.est = 0; changed = true; }
   });
-  $("#empty-text").hidden = tasks.length > 0;
-  $("#stat-done").textContent = done;
-  $("#stat-left").textContent = tasks.length - done;
+  if (changed) save("bloom_tasks", t);
+  return t;
+}
+function setTasks(t) { save("bloom_tasks", t); }
+
+var rank = { high: 0, medium: 1, low: 2 };
+function sortTasks(list) {
+  return list.slice().sort(function (a, b) { return rank[a.priority] - rank[b.priority]; });
+}
+function prioLabel(p) { return p === "high" ? "Tinggi" : p === "low" ? "Rendah" : "Sedang"; }
+function dateLabel(s) {
+  if (!s) return "";
+  if (s === todayStr) return "Hari ini";
+  var p = s.split("-");
+  return parseInt(p[2], 10) + " " + bulan[parseInt(p[1], 10) - 1].slice(0, 3);
 }
 
-inputEl.addEventListener("keydown", function (e) {
-  if (e.key === "Enter" && inputEl.value.trim() !== "") {
-    var tasks = load("bloom_tasks", []);
-    tasks.push({ text: inputEl.value.trim(), done: false });
-    save("bloom_tasks", tasks);
-    inputEl.value = "";
-    renderTasks();
+function makeItem(t) {
+  var li = document.createElement("li");
+  if (t.done) li.className = "done";
+
+  var check = document.createElement("button");
+  check.className = "check";
+  check.textContent = t.done ? "✓" : "";
+  check.setAttribute("aria-label", "Tandai selesai");
+  check.addEventListener("click", function () {
+    var all = getTasks();
+    all.forEach(function (x) {
+      if (x.id === t.id) {
+        x.done = !x.done;
+        x.doneDate = x.done ? todayStr : "";
+      }
+    });
+    setTasks(all);
+    renderAll();
+  });
+
+  var body = document.createElement("div");
+  body.className = "body";
+  var label = document.createElement("span");
+  label.className = "label";
+  label.textContent = t.text;
+  var meta = document.createElement("div");
+  meta.className = "meta";
+  var dot = document.createElement("span");
+  dot.className = "dot " + t.priority;
+  var info = [prioLabel(t.priority)];
+  if (t.date) info.push(dateLabel(t.date));
+  if (t.est) info.push(t.est + " mnt");
+  var metaText = document.createElement("span");
+  metaText.textContent = info.join(" · ");
+  meta.appendChild(dot);
+  meta.appendChild(metaText);
+  body.appendChild(label);
+  body.appendChild(meta);
+
+  var del = document.createElement("button");
+  del.className = "del";
+  del.textContent = "✕";
+  del.setAttribute("aria-label", "Hapus");
+  del.addEventListener("click", function () {
+    setTasks(getTasks().filter(function (x) { return x.id !== t.id; }));
+    renderAll();
+  });
+
+  li.appendChild(check);
+  li.appendChild(body);
+  li.appendChild(del);
+  return li;
+}
+
+function renderHome() {
+  var tasks = getTasks();
+  var open = tasks.filter(function (t) { return !t.done && (!t.date || t.date <= todayStr); });
+  var doneToday = tasks.filter(function (t) { return t.done && t.doneDate === todayStr; });
+  var listEl = $("#task-list");
+  listEl.innerHTML = "";
+  sortTasks(open).concat(doneToday).forEach(function (t) { listEl.appendChild(makeItem(t)); });
+  $("#empty-text").hidden = open.length + doneToday.length > 0;
+  $("#stat-done").textContent = doneToday.length;
+  $("#stat-left").textContent = open.length;
+}
+
+function renderPlan() {
+  var tasks = getTasks();
+  var list = tasks.filter(function (t) {
+    if (currentFilter === "done") return t.done;
+    if (t.done) return false;
+    if (currentFilter === "today") return t.date && t.date <= todayStr;
+    if (currentFilter === "upcoming") return t.date && t.date > todayStr;
+    return !t.date;
+  });
+  var listEl = $("#plan-list");
+  listEl.innerHTML = "";
+  sortTasks(list).forEach(function (t) { listEl.appendChild(makeItem(t)); });
+  var msgs = {
+    today: "Tidak ada tugas bertanggal hari ini.",
+    upcoming: "Belum ada tugas mendatang.",
+    none: "Tidak ada tugas tanpa jadwal.",
+    done: "Belum ada tugas selesai."
+  };
+  $("#plan-empty").textContent = msgs[currentFilter];
+  $("#plan-empty").hidden = list.length > 0;
+}
+
+function renderAll() { renderHome(); renderPlan(); }
+
+// ===== Tambah cepat di Home =====
+$("#task-input").addEventListener("keydown", function (e) {
+  var v = this.value.trim();
+  if (e.key === "Enter" && v !== "") {
+    var tasks = getTasks();
+    tasks.push({ id: Date.now(), text: v, done: false, priority: "medium", date: "", est: 0 });
+    setTasks(tasks);
+    this.value = "";
+    renderAll();
   }
 });
-renderTasks();
+
+// ===== Filter Plan =====
+document.querySelectorAll("#filters .chip").forEach(function (c) {
+  c.addEventListener("click", function () {
+    document.querySelectorAll("#filters .chip").forEach(function (x) { x.classList.remove("active"); });
+    c.classList.add("active");
+    currentFilter = c.dataset.f;
+    renderPlan();
+  });
+});
+
+// ===== Tombol + dan form tugas =====
+var chosenPrio = "medium";
+function openSheet() {
+  $("#f-name").value = "";
+  $("#f-date").value = currentPage === "home" ? todayStr : "";
+  $("#f-est").value = "";
+  chosenPrio = "medium";
+  document.querySelectorAll("#prio .chip").forEach(function (x) {
+    x.classList.toggle("active", x.dataset.p === "medium");
+  });
+  $("#overlay").hidden = false;
+  $("#f-name").focus();
+}
+function closeSheet() { $("#overlay").hidden = true; }
+
+$("#fab").addEventListener("click", openSheet);
+$("#f-cancel").addEventListener("click", closeSheet);
+$("#overlay").addEventListener("click", function (e) {
+  if (e.target === this) closeSheet();
+});
+document.querySelectorAll("#prio .chip").forEach(function (c) {
+  c.addEventListener("click", function () {
+    document.querySelectorAll("#prio .chip").forEach(function (x) { x.classList.remove("active"); });
+    c.classList.add("active");
+    chosenPrio = c.dataset.p;
+  });
+});
+$("#f-save").addEventListener("click", function () {
+  var name = $("#f-name").value.trim();
+  if (name === "") { $("#f-name").focus(); return; }
+  var tasks = getTasks();
+  tasks.push({
+    id: Date.now(),
+    text: name,
+    done: false,
+    priority: chosenPrio,
+    date: $("#f-date").value,
+    est: parseInt($("#f-est").value, 10) || 0
+  });
+  setTasks(tasks);
+  closeSheet();
+  renderAll();
+});
 
 // ===== Timer Just Start =====
 var minutes = 10;
@@ -113,10 +243,9 @@ var ticker = null;
 
 function fmt(s) {
   var m = Math.floor(s / 60), r = s % 60;
-  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  return pad(m) + ":" + pad(r);
 }
 function drawTime() { $("#time").textContent = fmt(remaining); }
-
 function stopTicker() { clearInterval(ticker); ticker = null; }
 
 function tick() {
@@ -132,11 +261,11 @@ function tick() {
 }
 
 $("#timer-btn").addEventListener("click", function () {
-  if (ticker) { // jeda
+  if (ticker) {
     stopTicker();
     remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
     this.textContent = "Lanjut";
-  } else { // mulai atau lanjut
+  } else {
     endAt = Date.now() + remaining * 1000;
     ticker = setInterval(tick, 250);
     this.textContent = "Jeda";
@@ -152,9 +281,9 @@ $("#reset-btn").addEventListener("click", function () {
   $("#timer-msg").textContent = "";
 });
 
-document.querySelectorAll(".chip").forEach(function (c) {
+document.querySelectorAll("#chips .chip").forEach(function (c) {
   c.addEventListener("click", function () {
-    document.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("active"); });
+    document.querySelectorAll("#chips .chip").forEach(function (x) { x.classList.remove("active"); });
     c.classList.add("active");
     minutes = parseInt(c.dataset.min, 10);
     stopTicker();
@@ -164,4 +293,7 @@ document.querySelectorAll(".chip").forEach(function (c) {
     $("#timer-msg").textContent = "";
   });
 });
+
 drawTime();
+renderAll();
+showPage("home");
