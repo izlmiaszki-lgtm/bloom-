@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bloom</title>  
+  <title>Bloom</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#71866B">
   <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,7 @@
     </section>
 
     <button class="btn-main" id="just-start">Just Start</button>
+    <p class="small" id="ver" style="text-align:center;margin-top:16px">memuat...</p>
   </main>
 
   <main class="page" id="page-plan" hidden>
@@ -160,12 +161,12 @@
   </nav>
 
   <script src="app.js"></script>
-    <script>
+  <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js");
       });
     }
-    </script>
+  </script>
 </body>
 </html>
