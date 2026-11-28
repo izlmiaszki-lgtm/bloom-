@@ -6,13 +6,17 @@ function load(key, fallback) {
 function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseYmd(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 
 var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var now = new Date();
 var todayStr = ymd(now);
 var currentPage = "home";
+var currentView = "tasks";
 var currentFilter = "today";
+var calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+var selDate = todayStr;
 
 // ===== Navigasi =====
 function showPage(name) {
@@ -133,6 +137,7 @@ function makeItem(t) {
   return li;
 }
 
+// ===== Render Home =====
 function renderHome() {
   var tasks = getTasks();
   var open = tasks.filter(function (t) { return !t.done && (!t.date || t.date <= todayStr); });
@@ -145,6 +150,7 @@ function renderHome() {
   $("#stat-left").textContent = open.length;
 }
 
+// ===== Render Plan (daftar tugas) =====
 function renderPlan() {
   var tasks = getTasks();
   var list = tasks.filter(function (t) {
@@ -167,7 +173,69 @@ function renderPlan() {
   $("#plan-empty").hidden = list.length > 0;
 }
 
-function renderAll() { renderHome(); renderPlan(); }
+// ===== Render Kalender =====
+function renderCalendar() {
+  var y = calMonth.getFullYear();
+  var m = calMonth.getMonth();
+  $("#cal-title").textContent = bulan[m] + " " + y;
+
+  var offset = (new Date(y, m, 1).getDay() + 6) % 7;
+  var total = new Date(y, m + 1, 0).getDate();
+  var tasks = getTasks();
+  var has = {};
+  tasks.forEach(function (t) { if (t.date && !t.done) has[t.date] = true; });
+
+  var grid = $("#cal-grid");
+  var html = "";
+  for (var i = 0; i < offset; i++) html += '<div class="cell"></div>';
+  for (var d = 1; d <= total; d++) {
+    var ds = y + "-" + pad(m + 1) + "-" + pad(d);
+    var cls = "cell";
+    if (ds === todayStr) cls += " today";
+    if (ds === selDate) cls += " sel";
+    if (has[ds]) cls += " has";
+    html += '<button class="' + cls + '" data-date="' + ds + '">' + d + "<i></i></button>";
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      selDate = b.dataset.date;
+      renderCalendar();
+    });
+  });
+
+  // Daftar tugas di tanggal terpilih
+  var sd = parseYmd(selDate);
+  $("#day-title").textContent = hari[sd.getDay()] + ", " + sd.getDate() + " " + bulan[sd.getMonth()];
+  var dayTasks = tasks.filter(function (t) { return t.date === selDate; });
+  var dayList = $("#day-list");
+  dayList.innerHTML = "";
+  sortTasks(dayTasks).forEach(function (t) { dayList.appendChild(makeItem(t)); });
+  $("#day-empty").textContent = "Belum ada tugas di tanggal ini. Tap + untuk menambah.";
+  $("#day-empty").hidden = dayTasks.length > 0;
+}
+
+function renderAll() { renderHome(); renderPlan(); renderCalendar(); }
+
+// ===== Tab Tugas / Kalender =====
+document.querySelectorAll("#views .chip").forEach(function (c) {
+  c.addEventListener("click", function () {
+    document.querySelectorAll("#views .chip").forEach(function (x) { x.classList.remove("active"); });
+    c.classList.add("active");
+    currentView = c.dataset.v;
+    $("#view-tasks").hidden = currentView !== "tasks";
+    $("#view-calendar").hidden = currentView !== "calendar";
+  });
+});
+
+$("#cal-prev").addEventListener("click", function () {
+  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1);
+  renderCalendar();
+});
+$("#cal-next").addEventListener("click", function () {
+  calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1);
+  renderCalendar();
+});
 
 // ===== Tambah cepat di Home =====
 $("#task-input").addEventListener("keydown", function (e) {
@@ -195,7 +263,10 @@ document.querySelectorAll("#filters .chip").forEach(function (c) {
 var chosenPrio = "medium";
 function openSheet() {
   $("#f-name").value = "";
-  $("#f-date").value = currentPage === "home" ? todayStr : "";
+  var defDate = "";
+  if (currentPage === "home") defDate = todayStr;
+  else if (currentPage === "plan" && currentView === "calendar") defDate = selDate;
+  $("#f-date").value = defDate;
   $("#f-est").value = "";
   chosenPrio = "medium";
   document.querySelectorAll("#prio .chip").forEach(function (x) {
