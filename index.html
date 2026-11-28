@@ -32,16 +32,43 @@
 
   <main class="page" id="page-plan" hidden>
     <h1 class="greeting">Plan</h1>
-    <div class="chips left" id="filters">
-      <button class="chip active" data-f="today">Hari ini</button>
-      <button class="chip" data-f="upcoming">Mendatang</button>
-      <button class="chip" data-f="none">Tanpa jadwal</button>
-      <button class="chip" data-f="done">Selesai</button>
+
+    <div class="chips left" id="views">
+      <button class="chip active" data-v="tasks">Tugas</button>
+      <button class="chip" data-v="calendar">Kalender</button>
     </div>
-    <section class="card">
-      <p class="empty" id="plan-empty"></p>
-      <ul class="task-list" id="plan-list"></ul>
-    </section>
+
+    <div id="view-tasks">
+      <div class="chips left" id="filters">
+        <button class="chip active" data-f="today">Hari ini</button>
+        <button class="chip" data-f="upcoming">Mendatang</button>
+        <button class="chip" data-f="none">Tanpa jadwal</button>
+        <button class="chip" data-f="done">Selesai</button>
+      </div>
+      <section class="card">
+        <p class="empty" id="plan-empty"></p>
+        <ul class="task-list" id="plan-list"></ul>
+      </section>
+    </div>
+
+    <div id="view-calendar" hidden>
+      <section class="card">
+        <div class="cal-head">
+          <button class="cal-nav" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
+          <b id="cal-title"></b>
+          <button class="cal-nav" id="cal-next" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="cal-week">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </section>
+      <section class="card">
+        <h2 id="day-title"></h2>
+        <p class="empty" id="day-empty"></p>
+        <ul class="task-list" id="day-list"></ul>
+      </section>
+    </div>
   </main>
 
   <main class="page" id="page-focus" hidden>
