@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bloom</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,10 +24,24 @@
       <h2>Today's Focus</h2>
       <p class="empty" id="empty-text">Belum ada tugas. Tulis satu di bawah.</p>
       <ul class="task-list" id="task-list"></ul>
-      <input id="task-input" class="capture" type="text" placeholder="Tambah tugas, lalu tekan Enter...">
+      <input id="task-input" class="capture" type="text" placeholder="Tambah cepat, lalu tekan Enter...">
     </section>
 
     <button class="btn-main" id="just-start">Just Start</button>
+  </main>
+
+  <main class="page" id="page-plan" hidden>
+    <h1 class="greeting">Plan</h1>
+    <div class="chips left" id="filters">
+      <button class="chip active" data-f="today">Hari ini</button>
+      <button class="chip" data-f="upcoming">Mendatang</button>
+      <button class="chip" data-f="none">Tanpa jadwal</button>
+      <button class="chip" data-f="done">Selesai</button>
+    </div>
+    <section class="card">
+      <p class="empty" id="plan-empty"></p>
+      <ul class="task-list" id="plan-list"></ul>
+    </section>
   </main>
 
   <main class="page" id="page-focus" hidden>
@@ -55,10 +70,6 @@
     <p class="msg" id="timer-msg"></p>
   </main>
 
-  <main class="page" id="page-plan" hidden>
-    <h1 class="greeting">Plan</h1>
-    <p class="subtitle">Tugas dan kalender akan ada di sini.</p>
-  </main>
   <main class="page" id="page-memory" hidden>
     <h1 class="greeting">Memory</h1>
     <p class="subtitle">Catatan dan informasi penting akan ada di sini.</p>
@@ -71,6 +82,30 @@
     <h1 class="greeting">Myself</h1>
     <p class="subtitle">Kebiasaan, mood, dan refleksi akan ada di sini.</p>
   </main>
+
+  <button class="fab" id="fab" aria-label="Tambah tugas">+</button>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="sheet">
+      <h2>Tugas baru</h2>
+      <label>Nama tugas</label>
+      <input id="f-name" class="capture" type="text" placeholder="Contoh: Belajar matematika">
+      <label>Prioritas</label>
+      <div class="chips left" id="prio">
+        <button class="chip" data-p="high">Tinggi</button>
+        <button class="chip active" data-p="medium">Sedang</button>
+        <button class="chip" data-p="low">Rendah</button>
+      </div>
+      <label>Tanggal (boleh kosong)</label>
+      <input id="f-date" class="capture" type="date">
+      <label>Estimasi waktu, menit (boleh kosong)</label>
+      <input id="f-est" class="capture" type="number" inputmode="numeric" placeholder="30">
+      <div class="row">
+        <button class="btn-main" id="f-save">Simpan</button>
+        <button class="btn-main btn-soft" id="f-cancel">Batal</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="nav">
     <button class="active" data-page="home">
