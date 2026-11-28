@@ -8,6 +8,8 @@ function pad(n) { return (n < 10 ? "0" : "") + n; }
 function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 function parseYmd(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 
+if ($("#ver")) $("#ver").textContent = "Bloom v7 ✓";
+
 var hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 var bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 var now = new Date();
@@ -204,7 +206,6 @@ function renderCalendar() {
     });
   });
 
-  // Daftar tugas di tanggal terpilih
   var sd = parseYmd(selDate);
   $("#day-title").textContent = hari[sd.getDay()] + ", " + sd.getDate() + " " + bulan[sd.getMonth()];
   var dayTasks = tasks.filter(function (t) { return t.date === selDate; });
