@@ -69,10 +69,8 @@ var defaultCategories = [
 
 var categories = load("bloom_categories", null);
 
-if (!Array.isArray(categories) || categories.length === 0) {
-  categories = defaultCategories.map(function (c) {
-    return Object.assign({}, c);
-  });
+if (!Array.isArray(categories)) {
+  categories = defaultCategories.slice();
   save("bloom_categories", categories);
 }
 
@@ -83,146 +81,204 @@ function saveCategories() {
 function getCategory(id) {
   return categories.find(function (c) {
     return c.id === id;
-  }) || categories.find(function (c) {
-    return c.id === "other";
-  }) || categories[0] || defaultCategories[5];
+  }) || null;
 }
 
 function validCategory(id) {
-  if (categories.some(function (c) {
+  return categories.some(function (c) {
     return c.id === id;
-  })) return id;
-
-  var fallback = categories.find(function (c) {
-    return c.id === "other";
-  }) || categories[0];
-
-  return fallback ? fallback.id : "";
+  }) ? id : "";
 }
+
+var openCategoryMenuId = null;
+var editingCategoryId = null;
+
+var categoryToggle = $("#category-create-toggle");
+var categoryPanel = $("#category-create-panel");
+
+var categoryNameInput = $("#new-category-name");
+var categoryEmojiInput = $("#new-category-emoji");
+var categoryColorInput = $("#new-category-color");
+
+var categorySaveButton = $("#new-category-save");
+var categoryCancelButton = $("#new-category-cancel");
 
 
 // ========================================
-// CATEGORY DISPLAY
+// CATEGORY VISIBILITY
 // ========================================
 
-var longPressTriggered = false;
-var categoryActionMenu = null;
-
-function closeCategoryActions() {
-  if (categoryActionMenu) {
-    categoryActionMenu.remove();
-    categoryActionMenu = null;
-  }
-}
-
-function showCategoryActions(category) {
-  closeCategoryActions();
-
+function setCategoryChooserVisible(visible) {
   var container = $("#category-options");
-  if (!container) return;
 
-  var menu = document.createElement("div");
+  if (container) {
+    container.style.display = visible ? "" : "none";
+  }
 
-  menu.style.cssText = [
-    "display:flex",
-    "gap:8px",
-    "margin:10px 0 14px",
-    "padding:10px",
-    "border-radius:12px",
-    "background:#F0F1ED",
-    "align-items:center"
-  ].join(";");
-
-  var info = document.createElement("span");
-  info.textContent = category.emoji + " " + category.name;
-  info.style.cssText = "flex:1;font-size:13px;font-weight:700;color:#3F463E;";
-
-  var editButton = document.createElement("button");
-  editButton.type = "button";
-  editButton.textContent = "Edit";
-  editButton.style.cssText =
-    "border:0;border-radius:9px;padding:9px 14px;background:#DCE6D9;color:#344333;font-weight:700;";
-
-  var deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.textContent = "Hapus";
-  deleteButton.style.cssText =
-    "border:0;border-radius:9px;padding:9px 14px;background:#F8DDE1;color:#8B3D4A;font-weight:700;";
-
-  editButton.addEventListener("click", function () {
-    closeCategoryActions();
-    editCategory(category.id);
-  });
-
-  deleteButton.addEventListener("click", function () {
-    closeCategoryActions();
-    deleteCategory(category.id);
-  });
-
-  menu.appendChild(info);
-  menu.appendChild(editButton);
-  menu.appendChild(deleteButton);
-
-  container.insertAdjacentElement("afterend", menu);
-  categoryActionMenu = menu;
+  if (categoryToggle) {
+    categoryToggle.style.display = visible ? "" : "none";
+  }
 }
 
 
 // ========================================
-// EDIT CATEGORY
+// CATEGORY PREVIEW
 // ========================================
 
-function editCategory(id) {
-  var category = categories.find(function (c) {
-    return c.id === id;
+function updateCategoryPreview() {
+  var name = categoryNameInput.value.trim() || "Nama kategori";
+  var emoji = categoryEmojiInput.value.trim() || "🌷";
+  var color = categoryColorInput.value || "#FFB3C7";
+
+  $("#new-category-preview-name").textContent = name;
+  $("#new-category-preview-emoji").textContent = emoji;
+  $("#new-category-preview").style.backgroundColor = color;
+}
+
+categoryNameInput.addEventListener("input", updateCategoryPreview);
+categoryEmojiInput.addEventListener("input", updateCategoryPreview);
+
+
+// ========================================
+// CATEGORY FORM
+// ========================================
+
+function resetCategoryForm() {
+  editingCategoryId = null;
+
+  categoryNameInput.value = "";
+  categoryEmojiInput.value = "";
+  categoryColorInput.value = "#FFB3C7";
+
+  $("#category-create-panel h3").textContent = "Buat kategori";
+  categorySaveButton.textContent = "Simpan";
+  categoryToggle.textContent = "+ Buat kategori sendiri";
+  categoryToggle.hidden = false;
+
+  document.querySelectorAll("#bloom-palette .swatch").forEach(function (swatch) {
+    swatch.classList.toggle(
+      "selected",
+      swatch.dataset.color === "#FFB3C7"
+    );
   });
 
-  if (!category) return;
+  updateCategoryPreview();
+}
 
-  var newName = prompt("Ubah nama kategori:", category.name);
-  if (newName === null) return;
+function openCreateCategory() {
+  resetCategoryForm();
 
-  newName = newName.trim();
+  openCategoryMenuId = null;
+  setCategoryChooserVisible(false);
 
-  if (!newName) {
-    alert("Nama kategori tidak boleh kosong.");
-    return;
-  }
+  categoryPanel.hidden = false;
+  categoryNameInput.focus();
+}
 
-  var duplicate = categories.some(function (c) {
-    return c.id !== id &&
-      c.name.toLowerCase() === newName.toLowerCase();
+function openEditCategory(category) {
+  editingCategoryId = category.id;
+
+  categoryNameInput.value = category.name;
+  categoryEmojiInput.value = category.emoji;
+  categoryColorInput.value = category.color;
+
+  $("#category-create-panel h3").textContent = "Edit kategori";
+  categorySaveButton.textContent = "Simpan perubahan";
+  categoryToggle.hidden = true;
+
+  openCategoryMenuId = null;
+  setCategoryChooserVisible(false);
+
+  document.querySelectorAll("#bloom-palette .swatch").forEach(function (swatch) {
+    swatch.classList.toggle(
+      "selected",
+      swatch.dataset.color.toLowerCase() === category.color.toLowerCase()
+    );
   });
 
-  if (duplicate) {
-    alert("Nama kategori sudah digunakan.");
-    return;
-  }
+  updateCategoryPreview();
 
-  var newEmoji = prompt("Ubah emoji kategori:", category.emoji);
-  if (newEmoji === null) return;
+  categoryPanel.hidden = false;
+  categoryNameInput.focus();
+}
 
-  var newColor = prompt(
-    "Ubah warna kategori menggunakan kode HEX (contoh: #FFB3C7):",
-    category.color
-  );
+if (categoryToggle) {
+  categoryToggle.addEventListener("click", openCreateCategory);
+}
 
-  if (newColor === null) return;
+if (categoryCancelButton) {
+  categoryCancelButton.addEventListener("click", function () {
+    categoryPanel.hidden = true;
 
-  newColor = newColor.trim();
+    setCategoryChooserVisible(true);
+    resetCategoryForm();
+    renderCategoryOptions();
+  });
+}
 
-  if (!/^#[0-9A-Fa-f]{6}$/.test(newColor)) {
-    alert("Kode warna tidak valid. Gunakan format HEX, misalnya #FFB3C7.");
-    return;
-  }
 
-  category.name = newName;
-  category.emoji = newEmoji.trim() || "🌷";
-  category.color = newColor;
+// ========================================
+// SAVE / EDIT CATEGORY
+// ========================================
 
-  saveCategories();
-  renderCategoryOptions();
-  renderAll();
+if (categorySaveButton) {
+  categorySaveButton.addEventListener("click", function () {
+    var name = categoryNameInput.value.trim();
+    var emoji = categoryEmojiInput.value.trim() || "🌷";
+    var color = categoryColorInput.value || "#FFB3C7";
+
+    if (!name) {
+      alert("Nama kategori belum diisi.");
+      categoryNameInput.focus();
+      return;
+    }
+
+    var duplicate = categories.some(function (c) {
+      return c.name.toLowerCase() === name.toLowerCase() &&
+        c.id !== editingCategoryId;
+    });
+
+    if (duplicate) {
+      alert("Nama kategori sudah digunakan.");
+      categoryNameInput.focus();
+      return;
+    }
+
+    var savedId;
+
+    if (editingCategoryId) {
+      var existing = categories.find(function (c) {
+        return c.id === editingCategoryId;
+      });
+
+      if (!existing) return;
+
+      existing.name = name;
+      existing.emoji = emoji;
+      existing.color = color;
+
+      savedId = existing.id;
+    } else {
+      savedId = "custom_" + Date.now();
+
+      categories.push({
+        id: savedId,
+        name: name,
+        emoji: emoji,
+        color: color
+      });
+    }
+
+    saveCategories();
+
+    $("#f-category").value = savedId;
+
+    categoryPanel.hidden = true;
+
+    setCategoryChooserVisible(true);
+    resetCategoryForm();
+    renderCategoryOptions();
+  });
 }
 
 
@@ -231,27 +287,12 @@ function editCategory(id) {
 // ========================================
 
 function deleteCategory(id) {
-  var category = categories.find(function (c) {
-    return c.id === id;
-  });
-
+  var category = getCategory(id);
   if (!category) return;
-
-  if (categories.length <= 1) {
-    alert("Bloom harus memiliki minimal satu kategori.");
-    return;
-  }
-
-  var fallback = categories.find(function (c) {
-    return c.id !== id && c.id === "other";
-  }) || categories.find(function (c) {
-    return c.id !== id;
-  });
 
   var confirmed = confirm(
     'Hapus kategori "' + category.name + '"?\n\n' +
-    "Tugas yang memakai kategori ini akan dipindahkan ke " +
-    fallback.name + "."
+    "Tugas yang menggunakan kategori ini akan dipindahkan ke kategori pertama yang tersedia."
   );
 
   if (!confirmed) return;
@@ -260,26 +301,49 @@ function deleteCategory(id) {
     return c.id !== id;
   });
 
+  var fallbackId = categories.length ? categories[0].id : "";
+
   var tasks = load("bloom_tasks", []);
 
   tasks.forEach(function (task) {
     if (task.category === id) {
-      task.category = fallback.id;
+      task.category = fallbackId;
     }
   });
 
   saveCategories();
   save("bloom_tasks", tasks);
 
-  closeCategoryActions();
+  if ($("#f-category").value === id) {
+    $("#f-category").value = fallbackId;
+  }
+
+  openCategoryMenuId = null;
   renderCategoryOptions();
   renderAll();
 }
 
 
 // ========================================
-// CATEGORY OPTIONS + LONG PRESS
+// CATEGORY DISPLAY + ACTION MENU
 // ========================================
+
+function makeCategoryAction(label, action, color) {
+  var button = document.createElement("button");
+
+  button.type = "button";
+  button.textContent = label;
+
+  button.style.cssText =
+    "display:block;width:100%;padding:9px 12px;" +
+    "border:0;border-radius:9px;background:transparent;" +
+    "color:" + (color || "#3F463E") + ";" +
+    "font-size:12px;font-weight:700;text-align:left;";
+
+  button.addEventListener("click", action);
+
+  return button;
+}
 
 function renderCategoryOptions() {
   var container = $("#category-options");
@@ -287,12 +351,29 @@ function renderCategoryOptions() {
 
   if (!container || !select) return;
 
-  var selectedId = select.value || "other";
-
-  closeCategoryActions();
+  var selectedId = select.value || "";
 
   container.innerHTML = "";
   select.innerHTML = "";
+
+  var noneOption = document.createElement("option");
+  noneOption.value = "";
+  noneOption.textContent = "Tanpa kategori";
+  select.appendChild(noneOption);
+
+  var noneButton = document.createElement("button");
+  noneButton.type = "button";
+  noneButton.className = "category-option";
+  noneButton.textContent = "Tanpa kategori";
+  noneButton.style.backgroundColor = "#EAECE8";
+
+  noneButton.addEventListener("click", function () {
+    select.value = "";
+    openCategoryMenuId = null;
+    renderCategoryOptions();
+  });
+
+  container.appendChild(noneButton);
 
   categories.forEach(function (category) {
     var option = document.createElement("option");
@@ -300,8 +381,12 @@ function renderCategoryOptions() {
     option.textContent = category.emoji + " " + category.name;
     select.appendChild(option);
 
-    var button = document.createElement("button");
+    var wrapper = document.createElement("div");
+    wrapper.className = "category-item";
+    wrapper.style.cssText =
+      "position:relative;display:flex;flex-direction:column;gap:5px;";
 
+    var button = document.createElement("button");
     button.type = "button";
     button.className = "category-option";
     button.textContent = category.emoji + " " + category.name;
@@ -317,55 +402,57 @@ function renderCategoryOptions() {
       category.id === selectedId ? "true" : "false"
     );
 
-    // Pilih kategori dengan tap biasa
     button.addEventListener("click", function () {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        return;
-      }
+      openCategoryMenuId =
+        openCategoryMenuId === category.id ? null : category.id;
 
-      select.value = category.id;
-      closeCategoryActions();
       renderCategoryOptions();
     });
 
-    // Tekan lama untuk menampilkan Edit dan Hapus
-    var pressTimer = null;
+    wrapper.appendChild(button);
 
-    button.addEventListener("pointerdown", function (event) {
-      if (event.button !== undefined && event.button !== 0) return;
+    if (openCategoryMenuId === category.id) {
+      var menu = document.createElement("div");
 
-      clearTimeout(pressTimer);
+      menu.className = "category-action-menu";
+      menu.style.cssText =
+        "display:flex;flex-direction:column;gap:3px;" +
+        "padding:5px;background:#FFFFFF;" +
+        "border:1px solid #EAECE8;border-radius:12px;" +
+        "box-shadow:0 4px 14px rgba(0,0,0,.08);" +
+        "min-width:110px;z-index:5;";
 
-      pressTimer = setTimeout(function () {
-        longPressTriggered = true;
-        showCategoryActions(category);
-      }, 600);
-    });
+      menu.appendChild(
+        makeCategoryAction("✓ Pilih", function () {
+          select.value = category.id;
+          openCategoryMenuId = null;
+          renderCategoryOptions();
+        })
+      );
 
-    function cancelLongPress() {
-      clearTimeout(pressTimer);
+      menu.appendChild(
+        makeCategoryAction("✎ Edit", function () {
+          openCategoryMenuId = null;
+          openEditCategory(category);
+          renderCategoryOptions();
+        })
+      );
+
+      menu.appendChild(
+        makeCategoryAction("✕ Hapus", function () {
+          deleteCategory(category.id);
+        }, "#C45B5B")
+      );
+
+      wrapper.appendChild(menu);
     }
 
-    button.addEventListener("pointerup", cancelLongPress);
-    button.addEventListener("pointerleave", cancelLongPress);
-    button.addEventListener("pointercancel", cancelLongPress);
-
-    button.addEventListener("contextmenu", function (event) {
-      event.preventDefault();
-    });
-
-    container.appendChild(button);
+    container.appendChild(wrapper);
   });
 
   select.value = categories.some(function (c) {
     return c.id === selectedId;
-  }) ? selectedId : validCategory(selectedId);
-
-  // Reset penanda setelah event klik dari long press selesai
-  setTimeout(function () {
-    longPressTriggered = false;
-  }, 800);
+  }) ? selectedId : "";
 }
 
 function selectCategory(id) {
@@ -373,104 +460,8 @@ function selectCategory(id) {
   if (!select) return;
 
   select.value = validCategory(id);
+  openCategoryMenuId = null;
   renderCategoryOptions();
-}
-
-
-// ========================================
-// CREATE CATEGORY
-// ========================================
-
-var categoryToggle = $("#category-create-toggle");
-var categoryPanel = $("#category-create-panel");
-
-var categoryNameInput = $("#new-category-name");
-var categoryEmojiInput = $("#new-category-emoji");
-var categoryColorInput = $("#new-category-color");
-
-var categorySaveButton = $("#new-category-save");
-var categoryCancelButton = $("#new-category-cancel");
-
-if (categoryToggle && categoryPanel) {
-  categoryToggle.addEventListener("click", function () {
-    categoryPanel.hidden = !categoryPanel.hidden;
-
-    if (!categoryPanel.hidden && categoryNameInput) {
-      categoryNameInput.focus();
-    }
-  });
-}
-
-function resetCategoryForm() {
-  if (categoryNameInput) categoryNameInput.value = "";
-  if (categoryEmojiInput) categoryEmojiInput.value = "";
-
-  if (categoryColorInput) {
-    categoryColorInput.value = "#FFB3C7";
-  }
-
-  var previewName = $("#new-category-preview-name");
-  var previewEmoji = $("#new-category-preview-emoji");
-  var preview = $("#new-category-preview");
-
-  if (previewName) previewName.textContent = "Nama kategori";
-  if (previewEmoji) previewEmoji.textContent = "🌷";
-  if (preview) preview.style.backgroundColor = "#FFB3C7";
-
-  document.querySelectorAll("#bloom-palette .swatch").forEach(function (swatch) {
-    swatch.classList.toggle(
-      "selected",
-      swatch.dataset.color === "#FFB3C7"
-    );
-  });
-}
-
-if (categoryCancelButton) {
-  categoryCancelButton.addEventListener("click", function () {
-    if (categoryPanel) categoryPanel.hidden = true;
-    resetCategoryForm();
-  });
-}
-
-if (categorySaveButton) {
-  categorySaveButton.addEventListener("click", function () {
-    var name = categoryNameInput.value.trim();
-    var emoji = categoryEmojiInput.value.trim() || "🌷";
-    var color = categoryColorInput.value || "#FFB3C7";
-
-    if (!name) {
-      categoryNameInput.focus();
-      alert("Nama kategori belum diisi.");
-      return;
-    }
-
-    var duplicate = categories.some(function (c) {
-      return c.name.toLowerCase() === name.toLowerCase();
-    });
-
-    if (duplicate) {
-      alert("Nama kategori sudah digunakan.");
-      categoryNameInput.focus();
-      return;
-    }
-
-    var id = "custom_" + Date.now();
-
-    categories.push({
-      id: id,
-      name: name,
-      emoji: emoji,
-      color: color
-    });
-
-    saveCategories();
-
-    $("#f-category").value = id;
-    renderCategoryOptions();
-
-    categoryPanel.hidden = true;
-    resetCategoryForm();
-  });
 }
 
 
@@ -599,8 +590,8 @@ function getTasks() {
 
     if (!categories.some(function (c) {
       return c.id === x.category;
-    })) {
-      x.category = validCategory(x.category);
+    }) && x.category) {
+      x.category = categories.length ? categories[0].id : "";
       changed = true;
     }
   });
@@ -641,6 +632,7 @@ function prioLabel(p) {
 
 function dateLabel(s) {
   if (!s) return "";
+
   if (s === todayStr) return "Hari ini";
 
   var p = s.split("-");
@@ -693,13 +685,17 @@ function makeItem(t) {
 
   var category = getCategory(t.category);
 
-  var categoryTag = document.createElement("span");
-  categoryTag.textContent = category.emoji + " " + category.name;
+  if (category) {
+    var categoryTag = document.createElement("span");
+    categoryTag.textContent = category.emoji + " " + category.name;
 
-  categoryTag.style.cssText =
-    "display:inline-block;padding:2px 7px;border-radius:6px;" +
-    "background:" + category.color + ";color:#3F463E;" +
-    "font-size:11px;font-weight:700;";
+    categoryTag.style.cssText =
+      "display:inline-block;padding:2px 7px;border-radius:6px;" +
+      "background:" + category.color + ";color:#3F463E;" +
+      "font-size:11px;font-weight:700;";
+
+    meta.appendChild(categoryTag);
+  }
 
   var dot = document.createElement("span");
   dot.className = "dot " + t.priority;
@@ -712,7 +708,6 @@ function makeItem(t) {
   var metaText = document.createElement("span");
   metaText.textContent = info.join(" · ");
 
-  meta.appendChild(categoryTag);
   meta.appendChild(dot);
   meta.appendChild(metaText);
 
@@ -952,7 +947,7 @@ $("#task-input").addEventListener("keydown", function (e) {
       text: v,
       done: false,
       priority: "medium",
-      category: validCategory("other"),
+      category: "",
       date: "",
       est: 0
     });
@@ -992,7 +987,15 @@ var chosenPrio = "medium";
 function openSheet() {
   $("#f-name").value = "";
 
-  $("#f-category").value = validCategory("other");
+  $("#f-category").value = categories.some(function (c) {
+    return c.id === "other";
+  }) ? "other" : (categories[0] ? categories[0].id : "");
+
+  openCategoryMenuId = null;
+  categoryPanel.hidden = true;
+
+  setCategoryChooserVisible(true);
+  resetCategoryForm();
   renderCategoryOptions();
 
   var defDate = "";
@@ -1015,18 +1018,18 @@ function openSheet() {
     x.classList.toggle("active", x.dataset.p === "medium");
   });
 
-  if (categoryPanel) categoryPanel.hidden = true;
-
-  resetCategoryForm();
-  closeCategoryActions();
-
   $("#overlay").hidden = false;
   $("#f-name").focus();
 }
 
 function closeSheet() {
   $("#overlay").hidden = true;
-  closeCategoryActions();
+  categoryPanel.hidden = true;
+
+  setCategoryChooserVisible(true);
+  resetCategoryForm();
+
+  openCategoryMenuId = null;
 }
 
 $("#fab").addEventListener("click", openSheet);
@@ -1037,7 +1040,9 @@ $("#overlay").addEventListener("click", function (e) {
 });
 
 
+// ========================================
 // PRIORITY SELECTION
+// ========================================
 
 document.querySelectorAll("#prio .chip").forEach(function (c) {
   c.addEventListener("click", function () {
@@ -1051,7 +1056,9 @@ document.querySelectorAll("#prio .chip").forEach(function (c) {
 });
 
 
+// ========================================
 // SAVE TASK
+// ========================================
 
 $("#f-save").addEventListener("click", function () {
   var name = $("#f-name").value.trim();
@@ -1180,8 +1187,8 @@ document.querySelectorAll("#chips .chip").forEach(function (c) {
 // INITIALIZE BLOOM
 // ========================================
 
+setCategoryChooserVisible(true);
 renderCategoryOptions();
-
 drawTime();
 renderAll();
 showPage("home");
