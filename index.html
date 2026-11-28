@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -26,10 +27,8 @@
       </div>
     </header>
 
-    <!-- WEEKLY CALENDAR -->
     <section class="week" id="week"></section>
 
-    <!-- DAILY STATISTICS -->
     <section class="stats">
       <div class="stat">
         <span>Selesai</span>
@@ -42,9 +41,7 @@
       </div>
     </section>
 
-    <!-- TODAY'S TASKS -->
     <section class="card home-tasks">
-
       <div class="section-heading">
         <h2>Today's Tasks</h2>
       </div>
@@ -62,10 +59,8 @@
         placeholder="+ Tambah tugas..."
         autocomplete="off"
       >
-
     </section>
 
-    <!-- FOCUS TIMER -->
     <button class="btn-main" id="just-start">
       Just Start
     </button>
@@ -140,6 +135,75 @@
       </section>
 
     </div>
+
+
+    <!-- CATEGORY MANAGEMENT -->
+    <section class="category-manager">
+
+      <div class="section-heading">
+        <h2>My Categories</h2>
+      </div>
+
+      <p class="subtitle">
+        Buat kategori dan pilih warna sesuai keinginanmu.
+      </p>
+
+      <!-- CATEGORY FORM -->
+      <section class="card">
+
+        <label for="category-name">Nama kategori</label>
+
+        <input
+          id="category-name"
+          class="capture"
+          type="text"
+          placeholder="Contoh: Hobbies"
+          maxlength="25"
+          autocomplete="off"
+        >
+
+        <label for="category-color">Pilih warna</label>
+
+        <div class="color-picker-wrap">
+          <input
+            id="category-color"
+            type="color"
+            value="#FFB3C7"
+            aria-label="Pilih warna kategori"
+          >
+
+          <span>Warna kategori</span>
+        </div>
+
+        <button class="btn-main" id="category-save">
+          + Tambah kategori
+        </button>
+
+        <button class="btn-main btn-soft"
+                id="category-cancel"
+                hidden>
+          Batal edit
+        </button>
+
+      </section>
+
+      <!-- CATEGORY LIST -->
+      <section class="card">
+
+        <h2>Kategori tersimpan</h2>
+
+        <p class="empty" id="category-empty">
+          Belum ada kategori.
+        </p>
+
+        <ul
+          class="category-list"
+          id="category-list"
+        ></ul>
+
+      </section>
+
+    </section>
 
   </main>
 
@@ -245,18 +309,10 @@
         placeholder="Contoh: Belajar matematika"
       >
 
-      <!-- CATEGORY -->
       <label for="f-category">Kategori</label>
 
       <select id="f-category" class="capture">
-
-        <option value="religion">Keagamaan</option>
-        <option value="academic">Akademik</option>
-        <option value="health">Kesehatan</option>
-        <option value="work">Pekerjaan</option>
-        <option value="personal">Personal</option>
-        <option value="other">Lainnya</option>
-
+        <option value="">Pilih kategori</option>
       </select>
 
 
@@ -382,14 +438,6 @@
 
   </nav>
 
-  <select id="f-category" class="capture">
-  <option value="religion">Keagamaan</option>
-  <option value="academic">Akademik</option>
-  <option value="health">Kesehatan</option>
-  <option value="work">Pekerjaan</option>
-  <option value="personal">Personal</option>
-  <option value="other">Lainnya</option>
-  </select>
 
   <!-- SCRIPTS -->
   <script src="app.js"></script>
@@ -404,6 +452,462 @@
       });
     }
   </script>
-<link rel="stylesheet" href="style.css?v=2">
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F7F4">
+
+  <title>Bloom</title>
+
+  <link rel="manifest" href="manifest.json">
+
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- HOME -->
+  <main class="page" id="page-home">
+
+    <header class="home-header">
+      <div>
+        <p class="small" id="date-text"></p>
+        <h1 class="greeting" id="greeting-text">Halo 🌱</h1>
+      </div>
+    </header>
+
+    <section class="week" id="week"></section>
+
+    <section class="stats">
+      <div class="stat">
+        <span>Selesai</span>
+        <b id="stat-done">0</b>
+      </div>
+
+      <div class="stat">
+        <span>Tersisa</span>
+        <b id="stat-left">0</b>
+      </div>
+    </section>
+
+    <section class="card home-tasks">
+      <div class="section-heading">
+        <h2>Today's Tasks</h2>
+      </div>
+
+      <p class="empty" id="empty-text">
+        Belum ada tugas hari ini.
+      </p>
+
+      <ul class="task-list" id="task-list"></ul>
+
+      <input
+        id="task-input"
+        class="capture"
+        type="text"
+        placeholder="+ Tambah tugas..."
+        autocomplete="off"
+      >
+    </section>
+
+    <button class="btn-main" id="just-start">
+      Just Start
+    </button>
+
+    <p class="small" id="ver"
+       style="text-align:center;margin-top:12px">
+      memuat...
+    </p>
+
+  </main>
+
+
+  <!-- PLAN -->
+  <main class="page" id="page-plan" hidden>
+
+    <h1 class="greeting">Plan</h1>
+
+    <div class="chips left" id="views">
+      <button class="chip active" data-v="tasks">Tugas</button>
+      <button class="chip" data-v="calendar">Kalender</button>
+    </div>
+
+    <div id="view-tasks">
+
+      <div class="chips left" id="filters">
+        <button class="chip active" data-f="today">Hari ini</button>
+        <button class="chip" data-f="upcoming">Mendatang</button>
+        <button class="chip" data-f="none">Tanpa jadwal</button>
+        <button class="chip" data-f="done">Selesai</button>
+      </div>
+
+      <section class="card">
+        <p class="empty" id="plan-empty"></p>
+        <ul class="task-list" id="plan-list"></ul>
+      </section>
+
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div id="view-calendar" hidden>
+
+      <section class="card">
+
+        <div class="cal-head">
+          <button class="cal-nav" id="cal-prev"
+                  aria-label="Bulan sebelumnya">‹</button>
+
+          <b id="cal-title"></b>
+
+          <button class="cal-nav" id="cal-next"
+                  aria-label="Bulan berikutnya">›</button>
+        </div>
+
+        <div class="cal-week">
+          <span>Sen</span>
+          <span>Sel</span>
+          <span>Rab</span>
+          <span>Kam</span>
+          <span>Jum</span>
+          <span>Sab</span>
+          <span>Min</span>
+        </div>
+
+        <div class="cal-grid" id="cal-grid"></div>
+
+      </section>
+
+      <section class="card">
+        <h2 id="day-title"></h2>
+        <p class="empty" id="day-empty"></p>
+        <ul class="task-list" id="day-list"></ul>
+      </section>
+
+    </div>
+
+
+    <!-- CATEGORY MANAGEMENT -->
+    <section class="category-manager">
+
+      <div class="section-heading">
+        <h2>My Categories</h2>
+      </div>
+
+      <p class="subtitle">
+        Buat kategori dan pilih warna sesuai keinginanmu.
+      </p>
+
+      <!-- CATEGORY FORM -->
+      <section class="card">
+
+        <label for="category-name">Nama kategori</label>
+
+        <input
+          id="category-name"
+          class="capture"
+          type="text"
+          placeholder="Contoh: Hobbies"
+          maxlength="25"
+          autocomplete="off"
+        >
+
+        <label for="category-color">Pilih warna</label>
+
+        <div class="color-picker-wrap">
+          <input
+            id="category-color"
+            type="color"
+            value="#FFB3C7"
+            aria-label="Pilih warna kategori"
+          >
+
+          <span>Warna kategori</span>
+        </div>
+
+        <button class="btn-main" id="category-save">
+          + Tambah kategori
+        </button>
+
+        <button class="btn-main btn-soft"
+                id="category-cancel"
+                hidden>
+          Batal edit
+        </button>
+
+      </section>
+
+      <!-- CATEGORY LIST -->
+      <section class="card">
+
+        <h2>Kategori tersimpan</h2>
+
+        <p class="empty" id="category-empty">
+          Belum ada kategori.
+        </p>
+
+        <ul
+          class="category-list"
+          id="category-list"
+        ></ul>
+
+      </section>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOCUS TIMER -->
+  <main class="page" id="page-focus" hidden>
+
+    <button class="back" id="focus-back">← Kembali</button>
+
+    <h1 class="greeting" style="margin-top:12px">
+      Just Start
+    </h1>
+
+    <p class="subtitle">
+      Mulai kecil. Beberapa menit saja sudah cukup.
+    </p>
+
+    <div class="timer-wrap">
+      <div class="timer-circle">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/>
+          <path d="M5 19c3-4 6-7 10-9"/>
+        </svg>
+
+        <div class="time" id="time">10:00</div>
+
+      </div>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-min="5">5m</button>
+      <button class="chip active" data-min="10">10m</button>
+      <button class="chip" data-min="25">25m</button>
+      <button class="chip" data-min="45">45m</button>
+    </div>
+
+    <div class="row">
+      <button class="btn-main" id="timer-btn">Mulai</button>
+      <button class="btn-main btn-soft" id="reset-btn">Reset</button>
+    </div>
+
+    <p class="msg" id="timer-msg"></p>
+
+  </main>
+
+
+  <!-- MEMORY -->
+  <main class="page" id="page-memory" hidden>
+
+    <h1 class="greeting">Memory</h1>
+
+    <p class="subtitle">
+      Catatan dan informasi penting akan ada di sini.
+    </p>
+
+  </main>
+
+
+  <!-- GOALS -->
+  <main class="page" id="page-goals" hidden>
+
+    <h1 class="greeting">Goals</h1>
+
+    <p class="subtitle">
+      Tujuan jangka panjang akan ada di sini.
+    </p>
+
+  </main>
+
+
+  <!-- MYSELF -->
+  <main class="page" id="page-myself" hidden>
+
+    <h1 class="greeting">Myself</h1>
+
+    <p class="subtitle">
+      Kebiasaan, mood, dan refleksi akan ada di sini.
+    </p>
+
+  </main>
+
+
+  <!-- QUICK ADD BUTTON -->
+  <button class="fab" id="fab" aria-label="Tambah tugas">
+    +
+  </button>
+
+
+  <!-- ADD TASK MODAL -->
+  <div class="overlay" id="overlay" hidden>
+
+    <div class="sheet">
+
+      <h2>Tugas baru</h2>
+
+      <label for="f-name">Nama tugas</label>
+
+      <input
+        id="f-name"
+        class="capture"
+        type="text"
+        placeholder="Contoh: Belajar matematika"
+      >
+
+      <label for="f-category">Kategori</label>
+
+      <select id="f-category" class="capture">
+        <option value="">Pilih kategori</option>
+      </select>
+
+
+      <!-- PRIORITY -->
+      <label>Prioritas</label>
+
+      <div class="chips left" id="prio">
+
+        <button class="chip" data-p="high">Tinggi</button>
+
+        <button class="chip active" data-p="medium">
+          Sedang
+        </button>
+
+        <button class="chip" data-p="low">Rendah</button>
+
+      </div>
+
+
+      <!-- DATE -->
+      <label for="f-date">
+        Tanggal (boleh kosong)
+      </label>
+
+      <input
+        id="f-date"
+        class="capture"
+        type="date"
+      >
+
+
+      <!-- ESTIMATED TIME -->
+      <label for="f-est">
+        Estimasi waktu (menit)
+      </label>
+
+      <input
+        id="f-est"
+        class="capture"
+        type="number"
+        inputmode="numeric"
+        placeholder="30"
+      >
+
+
+      <div class="row">
+
+        <button class="btn-main" id="f-save">
+          Simpan
+        </button>
+
+        <button class="btn-main btn-soft" id="f-cancel">
+          Batal
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="nav">
+
+    <button class="active" data-page="home">
+
+      <svg viewBox="0 0 24 24">
+        <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+      </svg>
+
+      Home
+
+    </button>
+
+
+    <button data-page="plan">
+
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3"/>
+        <path d="M8 3v4M16 3v4M3 10h18"/>
+      </svg>
+
+      Plan
+
+    </button>
+
+
+    <button data-page="memory">
+
+      <svg viewBox="0 0 24 24">
+        <path d="M6 3h9l4 4v14H6z"/>
+        <path d="M9 12h7M9 16h7"/>
+      </svg>
+
+      Memory
+
+    </button>
+
+
+    <button data-page="goals">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="4"/>
+      </svg>
+
+      Goals
+
+    </button>
+
+
+    <button data-page="myself">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>
+      </svg>
+
+      Myself
+
+    </button>
+
+  </nav>
+
+
+  <!-- SCRIPTS -->
+  <script src="app.js"></script>
+  <script src="notes.js"></script>
+  <script src="backup.js"></script>
+  <script src="habits.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js");
+      });
+    }
+  </script>
+
 </body>
 </html>
