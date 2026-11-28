@@ -1,0 +1,107 @@
+:root {
+  --primary: #71866B;
+  --light-sage: #E5EBDD;
+  --bg: #F5F3EA;
+  --surface: #FFFFFF;
+  --text: #344333;
+  --text-2: #899184;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #8FA588;
+    --light-sage: #2A3528;
+    --bg: #1B221A;
+    --surface: #242D23;
+    --text: #E8EDE2;
+    --text-2: #9AA595;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  padding-bottom: 90px;
+}
+
+.page { padding: 24px 20px; max-width: 480px; margin: 0 auto; }
+
+.greeting { font-size: 1.6rem; font-weight: 700; margin: 8px 0 2px; }
+.subtitle { color: var(--text-2); margin: 0 0 20px; }
+
+.card {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.card h2 {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.card p { margin: 0; }
+.empty { color: var(--text-2); }
+
+.capture {
+  width: 100%;
+  border: none;
+  background: var(--light-sage);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.btn-main {
+  width: 100%;
+  border: none;
+  background: var(--primary);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--light-sage);
+  padding: 8px 4px 12px;
+}
+.nav button {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-2);
+  font-size: 0.7rem;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.nav button.active { color: var(--primary); font-weight: 700; }
+.nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
