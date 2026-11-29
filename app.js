@@ -47,7 +47,7 @@ function getTasks() {
   var changed = false;
   t.forEach(function (x, i) {
     if (!x.id) { x.id = Date.now() + i; changed = true; }
-    if (!x.priority) { x.priority = "medium"; changed = true; }
+    if (!x.cat) { x.cat = "other"; changed = true; }
     if (x.date === undefined) { x.date = ""; changed = true; }
     if (x.est === undefined) { x.est = 0; changed = true; }
   });
