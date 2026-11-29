@@ -196,12 +196,9 @@
       <h2>New task</h2>
       <label>Task name</label>
       <input id="f-name" class="capture" type="text" placeholder="e.g. Study mathematics">
-      <label>Priority</label>
-      <div class="chips" id="prio">
-        <button class="chip" data-p="high">High</button>
-        <button class="chip active" data-p="medium">Medium</button>
-        <button class="chip" data-p="low">Low</button>
-      </div>
+            <label>Category</label>
+      <div class="chips cat-chips" id="cat-chips"></div>
+      <button class="linkbtn" id="cat-manage" type="button">Manage categories</button>
       <label>Date (optional)</label>
       <input id="f-date" class="capture" type="date">
       <label>Estimate, minutes (optional)</label>
@@ -237,6 +234,7 @@
   </nav>
 
   <script src="app.js"></script>
+  <script src="categories.js"></script>
   <script src="notes.js"></script>
   <script src="backup.js"></script>
   <script src="habits.js"></script>
