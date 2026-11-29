@@ -203,8 +203,14 @@
   var page = document.getElementById("page-film");
   if (!page) {
     page = document.createElement("section"); page.id = "page-film"; page.className = "page";
+    page.hidden = true;
+    page.style.display = "none";
     (my && my.parentNode ? my.parentNode : document.body).appendChild(page);
   }
+  // Film adalah subhalaman Myself; jangan pernah tampil saat startup.
+  page.hidden = true;
+  page.style.display = "none";
+  page.classList.remove("active");
   page.innerHTML = "";
   var root = el("div", "ff"); page.appendChild(root);
 
@@ -235,7 +241,9 @@
   }
   function visible() { return page.offsetParent !== null || (window.getComputedStyle(page).display !== "none" && page.getClientRects().length > 0); }
   function hideFallback() {
-    page.classList.remove("active"); page.style.display = "";
+    page.classList.remove("active");
+    page.hidden = true;
+    page.style.display = "none";
   }
   if (typeof window.showPage === "function" && !window.showPage.__ff) {
     var orig = window.showPage;
@@ -245,6 +253,8 @@
   function openFilm(tab) {
     if (tab) { ui.tab = tab; ui.col = null; }
     try { if (typeof window.showPage === "function") window.showPage("film"); } catch (e) {}
+    page.hidden = false;
+    page.style.display = "";
     if (!visible()) {
       Array.prototype.forEach.call(page.parentNode.children, function (s) {
         if (s !== page && (s.classList.contains("page") || /^page-/.test(s.id))) { s.classList.remove("active"); }
@@ -960,7 +970,27 @@
     viewEl.innerHTML = ""; viewEl.appendChild(v);
   }
 
-  // Kartu Film dibuka langsung oleh handler di myself.js melalui bloomOpenFilm().
+  // ===== sambung kartu Film di halaman Myself =====
+  function isFilmCard(n) {
+    var t = (n.textContent || "").replace(/^[^A-Za-z]+/, "");
+    return t.indexOf("Film") === 0 && t.length < 300;
+  }
+  document.addEventListener("click", function (e) {
+    var m = document.getElementById("page-myself");
+    if (!m || !e.target || !m.contains(e.target)) return;
+    var n = e.target;
+    while (n && n !== m) {
+      if (n.nodeType === 1 && isFilmCard(n)) {
+        var b = e.target.closest ? e.target.closest("button, a") : null;
+        var wl = b && /Watchlist/i.test(b.textContent || "");
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        resetF(); ui.q = ""; searchEl.value = "";
+        openFilm(wl ? "watchlist" : "home");
+        return;
+      }
+      n = n.parentNode;
+    }
+  }, true);
 
   load(); render();
   }
