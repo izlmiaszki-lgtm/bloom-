@@ -14,7 +14,7 @@
   }
   var D = ld(), tab = "home", F = { q: "", type: "all" };
   function commit() {
-    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast("Storage is full. Export a backup first."); }
+    try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast("Storage is full. Try deleting something old."); }
     render();
   }
   function E(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -84,7 +84,6 @@
   .mn-empty { text-align: center; padding: 20px 8px; color: var(--text-2); } .mn-empty b { display: block; font-size: 2.2rem; }
   .mn-f input, .mn-f select { width: 100%; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 12px; padding: 10px 12px; background: var(--surface); color: var(--text); font: inherit; margin-bottom: 8px; }
   .mn-acts { display: flex; gap: 6px; margin-top: 8px; } .mn-acts button { flex: 1; padding: 8px 4px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--light-sage); color: var(--text); font: inherit; font-weight: 800; font-size: .8rem; }
-  .mn-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 2px; }
   .mn-toast { position: fixed; left: 50%; bottom: 110px; z-index: 50; transform: translateX(-50%); max-width: 86vw; padding: 10px 16px; background: var(--surface); color: var(--text); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); font-weight: 800; font-size: .85rem; text-align: center; }
   .mn-cf { position: fixed; top: -30px; z-index: 50; font-size: 1.5rem; animation: mnfall 2.4s linear forwards; pointer-events: none; }
   @keyframes mnfall { to { transform: translateY(110vh) rotate(360deg); } }
@@ -219,7 +218,7 @@
   function renderHist() {
     return '<button class="mn-btn" data-a="qout">+ Add transaction</button><div class="mn-f" style="margin-top:10px"><input data-f="q" placeholder="🔍 Search" value="' + E(F.q) + '"></div><div class="chips">' +
       [["all", "All"], ["in", "Income"], ["out", "Expense"]].map(function (p) { return '<button class="chip' + (F.type === p[0] ? " active" : "") + '" data-a="ftype" data-v="' + p[0] + '">' + p[1] + "</button>"; }).join("") +
-      '</div><div id="mn-list"></div><div class="mn-links"><button class="linkbtn" data-a="csv">Export CSV</button><button class="linkbtn" data-a="json">Export backup</button><button class="linkbtn" data-a="imp">Import backup</button></div>';
+      '</div><div id="mn-list"></div>';
   }
   function drawList() {
     var el = document.getElementById("mn-list"); if (!el) return;
@@ -260,27 +259,8 @@
   }
 
   // ===== Aksi =====
-  function dl(name, text, type) {
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  }
   function find(arr, id) { return arr.filter(function (x) { return x.id === id; })[0]; }
   function go(t) { tab = t; render(); window.scrollTo(0, 0); }
-  var fileIn = document.createElement("input"); fileIn.type = "file"; fileIn.accept = "application/json,.json"; fileIn.hidden = true; document.body.appendChild(fileIn);
-  fileIn.addEventListener("change", function () {
-    var f = fileIn.files && fileIn.files[0]; fileIn.value = ""; if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var d = JSON.parse(r.result);
-        var ok = d && Array.isArray(d.wallets) && d.wallets.length && Array.isArray(d.tx) && d.tx.every(function (t) { return t && typeof t.amt === "number" && typeof t.date === "string" && /^(in|out|tr)$/.test(t.type); });
-        if (!ok) throw 0;
-        if (!confirm("Replace ALL current Money data with this backup (" + d.tx.length + " transactions)?")) return;
-        d.budgets = d.budgets || []; d.goals = d.goals || []; D = d; commit(); toast("Backup restored ✿");
-      } catch (e) { toast("That file isn't a valid Money backup"); }
-    };
-    r.readAsText(f);
-  });
   var ACT = {
     tab: function (b) { go(b.dataset.t); },
     eye: function () { D.hide = !D.hide; commit(); },
@@ -294,14 +274,7 @@
     addbd: function () { if (D.budgets.length >= CO.length) return toast("Every category already has a budget"); bdSheet(); },
     editbd: function (b, id) { bdSheet(find(D.budgets, id)); },
     addgoal: function () { goalSheet(); }, editgoal: function (b, id) { goalSheet(find(D.goals, id)); },
-    gadd: function (b, id) { goalMoney(find(D.goals, id), true); }, gwd: function (b, id) { goalMoney(find(D.goals, id), false); },
-    csv: function () {
-      var q = function (s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; };
-      var rows = ["date,time,type,note,amount,category"].concat(D.tx.slice().sort(byNew).map(function (t) { return [t.date, t.time, t.type, t.name, t.amt, t.cat].map(q).join(","); }));
-      dl("bloom-money-" + wib().d + ".csv", "\ufeff" + rows.join("\n"), "text/csv"); toast("CSV exported");
-    },
-    json: function () { dl("bloom-money-" + wib().d + ".json", JSON.stringify(D, null, 2), "application/json"); toast("Backup exported"); },
-    imp: function () { fileIn.click(); }
+    gadd: function (b, id) { goalMoney(find(D.goals, id), true); }, gwd: function (b, id) { goalMoney(find(D.goals, id), false); }
   };
   page.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
