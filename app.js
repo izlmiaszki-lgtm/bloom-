@@ -21,7 +21,7 @@ var selDate = todayStr;
 function showPage(name) {
   currentPage = name;
   document.querySelectorAll(".page").forEach(function (p) { p.hidden = p.id !== "page-" + name; });
-  var navName = (name === "focus" || name === "memory") ? "home" : ((name === "film" || name === "books") ? "myself" : name);
+  var navName = (name === "focus" || name === "memory") ? "home" : (name === "film" ? "myself" : name);
   document.querySelectorAll(".nav button").forEach(function (b) {
     b.classList.toggle("active", b.dataset.page === navName);
   });
