@@ -1,208 +1,274 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F7F7F4">
+  <meta name="theme-color" content="#788D75">
 
-  <title>Bloom</title>
+  <title>Bloom — Your Life, Organized</title>
 
   <link rel="manifest" href="manifest.json">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
-
-  <style>
-    body, button, input, select, textarea {
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    /* Category selection */
-    .category-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin: 12px 0;
-    }
-
-    .category-option {
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #344333;
-    }
-
-    .category-option.selected {
-      border-color: #344333;
-    }
-
-    .category-create-toggle {
-      width: 100%;
-      padding: 13px;
-      border: 1px dashed #9ca69a;
-      border-radius: 13px;
-      background: transparent;
-      color: #627760;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .category-create-panel {
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: 16px;
-      background: #F5F5F1;
-    }
-
-    .bloom-palette {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      margin: 14px 0;
-    }
-
-    .swatch {
-      width: 100%;
-      aspect-ratio: 1;
-      border: 3px solid transparent;
-      border-radius: 13px;
-      background: var(--swatch);
-      cursor: pointer;
-      position: relative;
-    }
-
-    .swatch.selected {
-      border-color: #344333;
-      transform: scale(.92);
-    }
-
-    .swatch.selected::after {
-      content: "✓";
-      color: #344333;
-      font-weight: 800;
-      font-size: 19px;
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-    }
-
-    .category-preview {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: #344333;
-      font-size: 13px;
-      font-weight: 700;
-      margin: 10px 0 14px;
-    }
-
-    .category-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .category-actions button {
-      flex: 1;
-    }
-  </style>
 </head>
 
 <body>
 
-  <!-- HOME -->
+  <!-- =========================
+       HOME DASHBOARD
+  ========================== -->
   <main class="page" id="page-home">
 
     <header class="home-header">
       <div>
         <p class="small" id="date-text"></p>
         <h1 class="greeting" id="greeting-text">Halo 🌱</h1>
+        <p class="subtitle">Let's make today meaningful.</p>
       </div>
+      <div class="home-avatar">🌷</div>
     </header>
 
-    <section class="week" id="week"></section>
-
-    <section class="stats">
-      <div class="stat">
-        <span>Selesai</span>
-        <b id="stat-done">0</b>
+    <!-- TODAY'S OVERVIEW -->
+    <section class="card dashboard-overview">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR DAY</p>
+          <h2>Today's Overview</h2>
+        </div>
+        <span class="overview-date">Today</span>
       </div>
 
-      <div class="stat">
-        <span>Tersisa</span>
-        <b id="stat-left">0</b>
+      <div class="overview-stats">
+        <div class="overview-stat">
+          <span class="stat-number" id="stat-done">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+
+        <div class="overview-divider"></div>
+
+        <div class="overview-stat">
+          <span class="stat-number" id="stat-left">0</span>
+          <span class="stat-label">Remaining</span>
+        </div>
       </div>
+
+      <div class="week" id="week"></div>
     </section>
 
-    <section class="card home-tasks">
-
+    <!-- TODAY'S TARGETS -->
+    <section class="dashboard-section">
       <div class="section-heading">
-        <h2>Today's Tasks</h2>
+        <div>
+          <p class="eyebrow">YOUR PRIORITIES</p>
+          <h2>Today's Targets</h2>
+        </div>
+        <button class="text-action" onclick="showPage('plan')">
+          See all
+        </button>
       </div>
 
-      <p class="empty" id="empty-text">
-        Belum ada tugas hari ini.
-      </p>
+      <section class="card home-tasks">
+        <p class="empty" id="empty-text">
+          Belum ada target hari ini.
+        </p>
 
-      <ul class="task-list" id="task-list"></ul>
+        <ul class="task-list" id="task-list"></ul>
 
-      <input
-        id="task-input"
-        class="capture"
-        type="text"
-        placeholder="+ Tambah tugas..."
-        autocomplete="off"
+        <input
+          id="task-input"
+          class="capture"
+          type="text"
+          placeholder="+ Tambah target..."
+          autocomplete="off"
+        >
+      </section>
+    </section>
+
+    <!-- TODAY'S SCHEDULE -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR TIMELINE</p>
+          <h2>Today's Schedule</h2>
+        </div>
+        <button class="text-action" onclick="showPage('plan')">
+          View plan
+        </button>
+      </div>
+
+      <section class="card schedule-preview">
+        <div class="empty-state">
+          <span class="empty-icon">🗓️</span>
+          <p>Atur jadwal harianmu di halaman Plan.</p>
+          <span class="small">Your time, your rhythm.</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- MY GOALS -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">KEEP GROWING</p>
+          <h2>My Goals</h2>
+        </div>
+        <button class="text-action" onclick="showPage('goals')">
+          See all
+        </button>
+      </div>
+
+      <section class="card goals-preview">
+        <div class="goal-preview-item">
+          <span class="goal-icon">🎓</span>
+          <div>
+            <strong>Academic</strong>
+            <p class="small">Your learning journey</p>
+          </div>
+          <span class="goal-arrow">›</span>
+        </div>
+
+        <div class="goal-preview-item">
+          <span class="goal-icon">🌱</span>
+          <div>
+            <strong>Personal Growth</strong>
+            <p class="small">Become who you want to be</p>
+          </div>
+          <span class="goal-arrow">›</span>
+        </div>
+
+        <button
+          class="text-action goal-open"
+          onclick="showPage('goals')"
+        >
+          + Explore all goals
+        </button>
+      </section>
+    </section>
+
+    <!-- WEEKLY OVERVIEW -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ZOOM OUT</p>
+          <h2>Weekly Overview</h2>
+        </div>
+        <button class="text-action" onclick="showPage('plan')">
+          View week
+        </button>
+      </div>
+
+      <section class="card">
+        <p class="small">
+          Keep track of your plans and progress throughout the week.
+        </p>
+        <div class="weekly-mini">
+          <span>🌷</span>
+          <span>Small steps still count.</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- MONEY SNAPSHOT -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MONEY MATTERS</p>
+          <h2>Money Snapshot</h2>
+        </div>
+        <button class="text-action" onclick="showPage('money')">
+          Open money
+        </button>
+      </div>
+
+      <section class="card money-preview">
+        <span class="small">Your financial overview</span>
+        <h2>Manage your money mindfully.</h2>
+        <button class="text-action" onclick="showPage('money')">
+          Open Money →
+        </button>
+      </section>
+    </section>
+
+    <!-- QUICK ACCESS -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">A LITTLE REMINDER</p>
+          <h2>For your heart</h2>
+        </div>
+      </div>
+
+      <button
+        class="card doa-shortcut"
+        onclick="showPage('doa')"
       >
-
+        <span class="doa-icon">🤍</span>
+        <span>
+          <strong>My Doa Collection</strong>
+          <small>Keep your prayers close.</small>
+        </span>
+        <span class="goal-arrow">›</span>
+      </button>
     </section>
 
     <button class="btn-main" id="just-start">
       Just Start
     </button>
 
-    <p class="small" id="ver"
-       style="text-align:center;margin-top:12px">
+    <p class="small" id="ver" style="text-align:center;margin-top:12px">
       memuat...
     </p>
 
   </main>
 
 
-  <!-- PLAN -->
+  <!-- =========================
+       PLAN
+  ========================== -->
   <main class="page" id="page-plan" hidden>
 
-    <h1 class="greeting">Plan</h1>
+    <header class="page-header">
+      <p class="eyebrow">MAKE IT HAPPEN</p>
+      <h1 class="greeting">Plan</h1>
+      <p class="subtitle">Organize your days, your way.</p>
+    </header>
 
     <div class="chips left" id="views">
-      <button class="chip active" data-v="tasks">Tugas</button>
-      <button class="chip" data-v="calendar">Kalender</button>
+      <button class="chip active" data-v="tasks">Targets</button>
+      <button class="chip" data-v="calendar">Calendar</button>
     </div>
 
     <div id="view-tasks">
 
       <div class="chips left" id="filters">
-        <button class="chip active" data-f="today">Hari ini</button>
-        <button class="chip" data-f="upcoming">Mendatang</button>
-        <button class="chip" data-f="none">Tanpa jadwal</button>
-        <button class="chip" data-f="done">Selesai</button>
+        <button class="chip active" data-f="today">Today</button>
+        <button class="chip" data-f="upcoming">Upcoming</button>
+        <button class="chip" data-f="none">No date</button>
+        <button class="chip" data-f="done">Completed</button>
       </div>
 
       <section class="card">
         <p class="empty" id="plan-empty"></p>
         <ul class="task-list" id="plan-list"></ul>
+      </section>
+
+      <!-- Schedule structure -->
+      <section class="dashboard-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TIME BLOCKING</p>
+            <h2>Daily Schedule</h2>
+          </div>
+        </div>
+
+        <section class="card schedule-preview">
+          <div class="empty-state">
+            <span class="empty-icon">⏰</span>
+            <p>Jadwal harian akan dikembangkan di tahap berikutnya.</p>
+          </div>
+        </section>
       </section>
 
     </div>
@@ -211,15 +277,10 @@
     <div id="view-calendar" hidden>
 
       <section class="card">
-
         <div class="cal-head">
-          <button class="cal-nav" id="cal-prev"
-                  aria-label="Bulan sebelumnya">‹</button>
-
+          <button class="cal-nav" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
           <b id="cal-title"></b>
-
-          <button class="cal-nav" id="cal-next"
-                  aria-label="Bulan berikutnya">›</button>
+          <button class="cal-nav" id="cal-next" aria-label="Bulan berikutnya">›</button>
         </div>
 
         <div class="cal-week">
@@ -233,7 +294,6 @@
         </div>
 
         <div class="cal-grid" id="cal-grid"></div>
-
       </section>
 
       <section class="card">
@@ -247,7 +307,221 @@
   </main>
 
 
-  <!-- FOCUS TIMER -->
+  <!-- =========================
+       GOALS
+  ========================== -->
+  <main class="page" id="page-goals" hidden>
+
+    <header class="page-header">
+      <p class="eyebrow">YOUR BIG PICTURE</p>
+      <h1 class="greeting">My Goals</h1>
+      <p class="subtitle">
+        Remember what you're working towards.
+      </p>
+    </header>
+
+    <section class="card goals-intro">
+      <span class="goal-icon large">🌱</span>
+      <h2>Grow at your own pace.</h2>
+      <p class="small">
+        Every meaningful achievement begins with a small step.
+      </p>
+    </section>
+
+    <div class="section-heading">
+      <h2>Goal Categories</h2>
+    </div>
+
+    <section class="goal-category-grid">
+      <button class="card goal-category">
+        <span>🎓</span>
+        <strong>Academic</strong>
+      </button>
+
+      <button class="card goal-category">
+        <span>💼</span>
+        <strong>Career</strong>
+      </button>
+
+      <button class="card goal-category">
+        <span>💰</span>
+        <strong>Financial</strong>
+      </button>
+
+      <button class="card goal-category">
+        <span>🤍</span>
+        <strong>Spiritual</strong>
+      </button>
+
+      <button class="card goal-category">
+        <span>🍀</span>
+        <strong>Health</strong>
+      </button>
+
+      <button class="card goal-category">
+        <span>🌷</span>
+        <strong>Personal Growth</strong>
+      </button>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>My Goal List</h2>
+      </div>
+      <div class="empty-state">
+        <span class="empty-icon">✨</span>
+        <p>Goal management akan dibuat pada tahap berikutnya.</p>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       MONEY
+  ========================== -->
+  <main class="page" id="page-money" hidden>
+
+    <header class="page-header">
+      <p class="eyebrow">BE MINDFUL</p>
+      <h1 class="greeting">My Money</h1>
+      <p class="subtitle">
+        Understand your money, plan your future.
+      </p>
+    </header>
+
+    <section class="card money-balance">
+      <span class="small">Total Balance</span>
+      <h1>Rp 0</h1>
+      <p class="small">Your financial overview</p>
+    </section>
+
+    <div class="money-summary-grid">
+      <section class="card">
+        <span class="small">Income</span>
+        <h2>Rp 0</h2>
+      </section>
+
+      <section class="card">
+        <span class="small">Expenses</span>
+        <h2>Rp 0</h2>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>Recent Transactions</h2>
+      </div>
+      <div class="empty-state">
+        <span class="empty-icon">💸</span>
+        <p>Belum ada transaksi.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>Savings Goals</h2>
+      </div>
+      <div class="empty-state">
+        <span class="empty-icon">🐷</span>
+        <p>Target tabungan akan dikembangkan berikutnya.</p>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       MYSELF
+  ========================== -->
+  <main class="page" id="page-myself" hidden>
+
+    <header class="page-header">
+      <p class="eyebrow">GET TO KNOW YOURSELF</p>
+      <h1 class="greeting">Myself</h1>
+      <p class="subtitle">
+        Take care of the person you're becoming.
+      </p>
+    </header>
+
+    <section class="card identity-card">
+      <span class="goal-icon large">🌷</span>
+      <h2>My Identity</h2>
+      <p class="small">
+        Your values, vision, and the person you want to become.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>Personal Growth</h2>
+      </div>
+
+      <button class="myself-link" onclick="showPage('memory')">
+        <span>📝</span>
+        <span>
+          <strong>Reflection & Notes</strong>
+          <small>Write down your thoughts.</small>
+        </span>
+        <span class="goal-arrow">›</span>
+      </button>
+
+      <div class="myself-link">
+        <span>✨</span>
+        <span>
+          <strong>Affirmations</strong>
+          <small>Words to guide your mindset.</small>
+        </span>
+        <span class="goal-arrow">›</span>
+      </div>
+
+      <div class="myself-link">
+        <span>🌱</span>
+        <span>
+          <strong>Manifestation</strong>
+          <small>Your vision and life direction.</small>
+        </span>
+        <span class="goal-arrow">›</span>
+      </div>
+    </section>
+
+    <!-- Habit tracker is inserted here by habits.js -->
+
+    <!-- Backup section is inserted here by backup.js -->
+
+  </main>
+
+
+  <!-- =========================
+       DOA
+  ========================== -->
+  <main class="page" id="page-doa" hidden>
+
+    <button class="back" onclick="showPage('home')">
+      ← Back to Home
+    </button>
+
+    <header class="page-header">
+      <p class="eyebrow">A MOMENT WITH ALLAH</p>
+      <h1 class="greeting">My Doa</h1>
+      <p class="subtitle">
+        A collection of prayers close to your heart.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="empty-state">
+        <span class="empty-icon">🤍</span>
+        <p>Koleksi doa akan dikembangkan pada tahap berikutnya.</p>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- =========================
+       FOCUS TIMER
+  ========================== -->
   <main class="page" id="page-focus" hidden>
 
     <button class="back" id="focus-back">← Kembali</button>
@@ -262,14 +536,11 @@
 
     <div class="timer-wrap">
       <div class="timer-circle">
-
         <svg viewBox="0 0 24 24">
           <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/>
           <path d="M5 19c3-4 6-7 10-9"/>
         </svg>
-
         <div class="time" id="time">10:00</div>
-
       </div>
     </div>
 
@@ -290,40 +561,35 @@
   </main>
 
 
-  <!-- MEMORY -->
+  <!-- =========================
+       REFLECTION / NOTES
+       Required by notes.js
+  ========================== -->
   <main class="page" id="page-memory" hidden>
-    <h1 class="greeting">Memory</h1>
+
+    <button class="back" onclick="showPage('myself')">
+      ← Back to Myself
+    </button>
+
+    <h1 class="greeting">Reflection & Notes</h1>
     <p class="subtitle">
-      Catatan dan informasi penting akan ada di sini.
+      A space for your thoughts and ideas.
     </p>
+
   </main>
 
 
-  <!-- GOALS -->
-  <main class="page" id="page-goals" hidden>
-    <h1 class="greeting">Goals</h1>
-    <p class="subtitle">
-      Tujuan jangka panjang akan ada di sini.
-    </p>
-  </main>
-
-
-  <!-- MYSELF -->
-  <main class="page" id="page-myself" hidden>
-    <h1 class="greeting">Myself</h1>
-    <p class="subtitle">
-      Kebiasaan, mood, dan refleksi akan ada di sini.
-    </p>
-  </main>
-
-
-  <!-- QUICK ADD -->
+  <!-- =========================
+       QUICK ADD BUTTON
+  ========================== -->
   <button class="fab" id="fab" aria-label="Tambah tugas">
     +
   </button>
 
 
-  <!-- ADD TASK MODAL -->
+  <!-- =========================
+       ADD TASK MODAL
+  ========================== -->
   <div class="overlay" id="overlay" hidden>
 
     <div class="sheet">
@@ -331,7 +597,6 @@
       <h2>Tugas baru</h2>
 
       <label for="f-name">Nama tugas</label>
-
       <input
         id="f-name"
         class="capture"
@@ -339,13 +604,8 @@
         placeholder="Apa yang ingin kamu kerjakan?"
       >
 
-      <!-- CATEGORY -->
       <label>Kategori</label>
-
-      <div
-        class="category-options"
-        id="category-options"
-      ></div>
+      <div class="category-options" id="category-options"></div>
 
       <select id="f-category" class="capture" hidden>
         <option value="">Tanpa kategori</option>
@@ -359,18 +619,15 @@
         + Buat kategori sendiri
       </button>
 
-
-      <!-- CREATE CATEGORY -->
       <div
         class="category-create-panel"
         id="category-create-panel"
         hidden
       >
 
-        <label for="new-category-name">
-          Nama kategori
-        </label>
+        <h3>Buat kategori</h3>
 
+        <label for="new-category-name">Nama kategori</label>
         <input
           id="new-category-name"
           class="capture"
@@ -380,10 +637,7 @@
           autocomplete="off"
         >
 
-        <label for="new-category-emoji">
-          Emoji (opsional)
-        </label>
-
+        <label for="new-category-emoji">Emoji (opsional)</label>
         <input
           id="new-category-emoji"
           class="capture"
@@ -394,76 +648,24 @@
 
         <label>Choose a color</label>
 
-        <!-- BLOOM COLOR PALETTE -->
         <div class="bloom-palette" id="bloom-palette">
 
-          <button type="button" class="swatch selected"
-            data-color="#FFB3C7"
-            style="--swatch:#FFB3C7"
-            aria-label="Pink"></button>
-
-          <button type="button" class="swatch"
-            data-color="#FFC99B"
-            style="--swatch:#FFC99B"
-            aria-label="Peach"></button>
-
-          <button type="button" class="swatch"
-            data-color="#FFE08A"
-            style="--swatch:#FFE08A"
-            aria-label="Butter"></button>
-
-          <button type="button" class="swatch"
-            data-color="#FFAA91"
-            style="--swatch:#FFAA91"
-            aria-label="Coral"></button>
-
-          <button type="button" class="swatch"
-            data-color="#A8E6CF"
-            style="--swatch:#A8E6CF"
-            aria-label="Mint"></button>
-
-          <button type="button" class="swatch"
-            data-color="#B9D9A8"
-            style="--swatch:#B9D9A8"
-            aria-label="Sage"></button>
-
-          <button type="button" class="swatch"
-            data-color="#A9D8FF"
-            style="--swatch:#A9D8FF"
-            aria-label="Sky"></button>
-
-          <button type="button" class="swatch"
-            data-color="#A8C5FF"
-            style="--swatch:#A8C5FF"
-            aria-label="Blue"></button>
-
-          <button type="button" class="swatch"
-            data-color="#C9B8FF"
-            style="--swatch:#C9B8FF"
-            aria-label="Lavender"></button>
-
-          <button type="button" class="swatch"
-            data-color="#DDB8EF"
-            style="--swatch:#DDB8EF"
-            aria-label="Lilac"></button>
-
-          <button type="button" class="swatch"
-            data-color="#E6ED9C"
-            style="--swatch:#E6ED9C"
-            aria-label="Lemon"></button>
-
-          <button type="button" class="swatch"
-            data-color="#9DE0D0"
-            style="--swatch:#9DE0D0"
-            aria-label="Aqua"></button>
+          <button type="button" class="swatch selected" data-color="#FFB3C7" style="--swatch:#FFB3C7" aria-label="Pink"></button>
+          <button type="button" class="swatch" data-color="#FFC99B" style="--swatch:#FFC99B" aria-label="Peach"></button>
+          <button type="button" class="swatch" data-color="#FFE08A" style="--swatch:#FFE08A" aria-label="Butter"></button>
+          <button type="button" class="swatch" data-color="#FFAA91" style="--swatch:#FFAA91" aria-label="Coral"></button>
+          <button type="button" class="swatch" data-color="#A8E6CF" style="--swatch:#A8E6CF" aria-label="Mint"></button>
+          <button type="button" class="swatch" data-color="#B9D9A8" style="--swatch:#B9D9A8" aria-label="Sage"></button>
+          <button type="button" class="swatch" data-color="#A9D8FF" style="--swatch:#A9D8FF" aria-label="Sky"></button>
+          <button type="button" class="swatch" data-color="#A8C5FF" style="--swatch:#A8C5FF" aria-label="Blue"></button>
+          <button type="button" class="swatch" data-color="#C9B8FF" style="--swatch:#C9B8FF" aria-label="Lavender"></button>
+          <button type="button" class="swatch" data-color="#DDB8EF" style="--swatch:#DDB8EF" aria-label="Lilac"></button>
+          <button type="button" class="swatch" data-color="#E6ED9C" style="--swatch:#E6ED9C" aria-label="Lemon"></button>
+          <button type="button" class="swatch" data-color="#9DE0D0" style="--swatch:#9DE0D0" aria-label="Aqua"></button>
 
         </div>
 
-        <input
-          type="hidden"
-          id="new-category-color"
-          value="#FFB3C7"
-        >
+        <input type="hidden" id="new-category-color" value="#FFB3C7">
 
         <p class="small">Preview</p>
 
@@ -473,61 +675,31 @@
           style="background:#FFB3C7"
         >
           <span id="new-category-preview-emoji">🌷</span>
-          <span id="new-category-preview-name">
-            Nama kategori
-          </span>
+          <span id="new-category-preview-name">Nama kategori</span>
         </div>
 
         <div class="category-actions">
-
-          <button
-            type="button"
-            class="btn-main"
-            id="new-category-save"
-          >
+          <button type="button" class="btn-main" id="new-category-save">
             Simpan
           </button>
-
-          <button
-            type="button"
-            class="btn-main btn-soft"
-            id="new-category-cancel"
-          >
+          <button type="button" class="btn-main btn-soft" id="new-category-cancel">
             Batal
           </button>
-
         </div>
 
       </div>
 
-
-      <!-- PRIORITY -->
       <label>Prioritas</label>
-
       <div class="chips left" id="prio">
         <button class="chip" data-p="high">Tinggi</button>
         <button class="chip active" data-p="medium">Sedang</button>
         <button class="chip" data-p="low">Rendah</button>
       </div>
 
+      <label for="f-date">Tanggal (boleh kosong)</label>
+      <input id="f-date" class="capture" type="date">
 
-      <!-- DATE -->
-      <label for="f-date">
-        Tanggal (boleh kosong)
-      </label>
-
-      <input
-        id="f-date"
-        class="capture"
-        type="date"
-      >
-
-
-      <!-- ESTIMATED TIME -->
-      <label for="f-est">
-        Estimasi waktu (menit)
-      </label>
-
+      <label for="f-est">Estimasi waktu (menit)</label>
       <input
         id="f-est"
         class="capture"
@@ -536,23 +708,18 @@
         placeholder="30"
       >
 
-
       <div class="row">
-        <button class="btn-main" id="f-save">
-          Simpan tugas
-        </button>
-
-        <button class="btn-main btn-soft" id="f-cancel">
-          Batal
-        </button>
+        <button class="btn-main" id="f-save">Simpan tugas</button>
+        <button class="btn-main btn-soft" id="f-cancel">Batal</button>
       </div>
 
     </div>
-
   </div>
 
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- =========================
+       BOTTOM NAVIGATION
+  ========================== -->
   <nav class="nav">
 
     <button class="active" data-page="home">
@@ -570,20 +737,20 @@
       Plan
     </button>
 
-    <button data-page="memory">
-      <svg viewBox="0 0 24 24">
-        <path d="M6 3h9l4 4v14H6z"/>
-        <path d="M9 12h7M9 16h7"/>
-      </svg>
-      Memory
-    </button>
-
     <button data-page="goals">
       <svg viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9"/>
         <circle cx="12" cy="12" r="4"/>
       </svg>
       Goals
+    </button>
+
+    <button data-page="money">
+      <svg viewBox="0 0 24 24">
+        <rect x="2.5" y="5" width="19" height="14" rx="3"/>
+        <path d="M2.5 10h19M16 14h2"/>
+      </svg>
+      Money
     </button>
 
     <button data-page="myself">
@@ -597,13 +764,14 @@
   </nav>
 
 
-  <!-- SCRIPTS -->
+  <!-- =========================
+       SCRIPTS
+  ========================== -->
   <script src="app.js"></script>
   <script src="notes.js"></script>
   <script src="backup.js"></script>
   <script src="habits.js"></script>
 
-  <!-- PALETTE INTERACTION -->
   <script>
     (function () {
       const palette = document.getElementById("bloom-palette");
@@ -613,36 +781,38 @@
       const previewEmoji = document.getElementById("new-category-preview-emoji");
       const nameInput = document.getElementById("new-category-name");
       const emojiInput = document.getElementById("new-category-emoji");
-      const colorText = document.getElementById("new-category-color");
 
-      if (!palette || !colorInput) return;
+      if (palette && colorInput) {
+        palette.addEventListener("click", function (event) {
+          const button = event.target.closest(".swatch");
+          if (!button) return;
 
-      palette.addEventListener("click", function (event) {
-        const button = event.target.closest(".swatch");
-        if (!button) return;
+          palette.querySelectorAll(".swatch").forEach(function (item) {
+            item.classList.remove("selected");
+          });
 
-        palette.querySelectorAll(".swatch").forEach(function (item) {
-          item.classList.remove("selected");
+          button.classList.add("selected");
+          colorInput.value = button.dataset.color;
+
+          if (preview) {
+            preview.style.backgroundColor = button.dataset.color;
+          }
+
+          colorInput.dispatchEvent(
+            new Event("input", { bubbles: true })
+          );
         });
-
-        button.classList.add("selected");
-
-        colorInput.value = button.dataset.color;
-
-        if (preview) {
-          preview.style.backgroundColor = button.dataset.color;
-        }
-
-        colorInput.dispatchEvent(new Event("input", { bubbles: true }));
-      });
+      }
 
       function updatePreview() {
         if (previewName) {
-          previewName.textContent = nameInput.value.trim() || "Nama kategori";
+          previewName.textContent =
+            nameInput.value.trim() || "Nama kategori";
         }
 
         if (previewEmoji) {
-          previewEmoji.textContent = emojiInput.value.trim() || "🌷";
+          previewEmoji.textContent =
+            emojiInput.value.trim() || "🌷";
         }
       }
 
