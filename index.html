@@ -205,9 +205,20 @@
       <input id="f-est" class="capture" type="number" inputmode="numeric" placeholder="30">
       <div class="row">
         <button class="btn-main" id="f-save">Save</button>
-        <button class="btn-main btn-soft" id="f-cancel">Cancel</button>
+        <button class="btn-main btn-soft" id="f-cancel">Batal</button>
       </div>
     </div>
+  </div>
+
+  <div class="confirm-overlay" id="repeat-delete-overlay" hidden>
+    <section class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="repeat-delete-title" aria-describedby="repeat-delete-message">
+      <h2 id="repeat-delete-title">Hapus tugas berulang?</h2>
+      <p id="repeat-delete-message">Tugas ini akan dihapus dari seluruh hari karena merupakan tugas berulang. Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn confirm-cancel" id="repeat-delete-cancel" type="button">Batal</button>
+        <button class="confirm-btn confirm-danger" id="repeat-delete-confirm" type="button">Hapus</button>
+      </div>
+    </section>
   </div>
 
   <nav class="nav">
