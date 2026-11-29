@@ -114,11 +114,17 @@ if (!hero) {
       </g>
     </svg>`;
 
-  var old = hero.querySelector(".hero-art");
+  var old = document.querySelector(".hero .hero-art");
+
+if (old) {
   var wrap = document.createElement("div");
   wrap.className = "mc-wrap";
   wrap.innerHTML = SVG;
-  if (old) old.replaceWith(wrap); else hero.appendChild(wrap);
+
+  old.parentNode.replaceChild(wrap, old);
+} else {
+  console.error("Bloom: gambar bunga lama tidak ditemukan!");
+}
   var svg = wrap.querySelector("svg");
   var tag = $(".hm-tag");
   var hello = $("#hm-hello");
