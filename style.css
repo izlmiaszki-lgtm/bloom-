@@ -211,3 +211,62 @@ body .nt-sheet, body .hk-sheet { border: 2.5px solid var(--ink); border-bottom: 
 .cat-pal { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .cat-sw { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2.5px solid var(--ink); }
 .cat-sw.on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--primary); }
+
+
+/* Bloom confirmation dialog for deleting repeating tasks */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(40, 20, 60, 0.48);
+}
+.confirm-card {
+  width: 100%;
+  max-width: 390px;
+  padding: 22px 20px 18px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.confirm-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+.confirm-card p {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.5;
+  font-size: 0.94rem;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+.confirm-btn {
+  min-width: 88px;
+  padding: 10px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.confirm-cancel {
+  background: var(--light-sage);
+  color: var(--text);
+}
+.confirm-danger {
+  background: var(--pink);
+  color: var(--text);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.confirm-btn:active { transform: translateY(1px); box-shadow: none; }
