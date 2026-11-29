@@ -121,6 +121,24 @@ function taskRow(t, full) {
 }
 
 function todayLists() {
+  // ===== Lipat tugas selesai =====
+var doneOpen = load("bloom_done_open", false);
+function doneBlock(list, doneTasks, full) {
+  if (doneTasks.length === 0) return;
+  var btn = document.createElement("button");
+  btn.className = "dn-toggle";
+  btn.setAttribute("aria-expanded", doneOpen ? "true" : "false");
+  btn.textContent = "Completed (" + doneTasks.length + ") " + (doneOpen ? "▴" : "▾");
+  btn.addEventListener("click", function () {
+    doneOpen = !doneOpen;
+    save("bloom_done_open", doneOpen);
+    renderAll();
+  });
+  list.appendChild(btn);
+  if (doneOpen) {
+    doneTasks.forEach(function (t) { list.appendChild(taskRow(t, full)); });
+  }
+}
   var tasks = getTasks();
   return {
     open: sortTasks(tasks.filter(function (t) { return !t.done && (!t.date || t.date <= todayStr); })),
@@ -145,14 +163,15 @@ function renderHome() {
 
   var list = $("#hm-tasks");
   list.innerHTML = "";
-  var shown = L.open.slice(0, 4).concat(L.done.slice(0, 2));
-  if (shown.length === 0) {
+    var openShown = L.open.slice(0, 4);
+  if (openShown.length === 0) {
     var p = document.createElement("p");
     p.className = "empty";
-    p.textContent = "Nothing planned yet. Add one small task.";
+    p.textContent = L.done.length ? "All done for today 🌿" : "Nothing planned yet. Add one small task.";
     list.appendChild(p);
   }
-  shown.forEach(function (t) { list.appendChild(taskRow(t, false)); });
+  openShown.forEach(function (t) { list.appendChild(taskRow(t, false)); });
+  doneBlock(list, L.done, false);
 
   var next = L.open[0];
   $("#hm-nexttext").textContent = next ? next.text + (next.est ? " · " + next.est + " min" : "") : "All clear for now";
@@ -181,7 +200,8 @@ function renderPlan() {
 
   var list = $("#pl-list");
   list.innerHTML = "";
-  L.open.concat(L.done).forEach(function (t) { list.appendChild(taskRow(t, true)); });
+  L.open.forEach(function (t) { list.appendChild(taskRow(t, true)); });
+  doneBlock(list, L.done, true);
   $("#pl-empty").hidden = total > 0;
 
   var up = L.all.filter(function (t) { return !t.done && t.date && t.date > todayStr; });
