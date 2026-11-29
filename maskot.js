@@ -5,6 +5,7 @@
 
   var NAME_KEY = "bloom_name";
   var ASKED_KEY = "bloom_name_asked";
+  var VERSION = "Bloom v14 ✓";
 
   function getItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function setItem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -16,16 +17,134 @@
     happy: "You're doing great! Keep going ♡",
     party: "All done for today! Time to rest 🌿"
   };
-  var CHEERS = ["Hehe, hi! 👋", "You've got this!", "Small steps count 🌱", "I'm proud of you ♡", "Water break? 💧"];
 
-  // ===== CSS: TEMPEL CSS LAMA DI SINI (tidak berubah) =====
+  var CHEERS = [
+    "Hehe, hi! 👋",
+    "You've got this!",
+    "Small steps count 🌱",
+    "I'm proud of you ♡",
+    "Water break? 💧"
+  ];
+
+  // ===== CSS =====
   var style = document.createElement("style");
-  style.textContent = `/* ...CSS lama... */`;
+  style.textContent = `
+    .mc-wrap { width: 88px; height: 88px; flex: none; cursor: pointer; }
+    .mc { width: 100%; height: 100%; overflow: visible; }
+    .hm-hello { overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+
+    .mc .mc-shadow { fill: var(--ink, #4A3550); opacity: .15; }
+    .mc .mc-body, .mc .mc-arm, .mc .mc-foot {
+      fill: var(--mint, #BFE8D0); stroke: var(--ink, #4A3550); stroke-width: 3;
+    }
+    .mc .mc-leaf path {
+      fill: #7BC89C; stroke: var(--ink, #4A3550); stroke-width: 3; stroke-linejoin: round;
+    }
+    .mc .mc-stem {
+      stroke: var(--ink, #4A3550); stroke-width: 3.5; stroke-linecap: round; fill: none;
+    }
+    .mc .e-open ellipse { fill: var(--ink, #4A3550); }
+    .mc .e-sleep path, .mc .e-joy path, .mc .m-smile {
+      stroke: var(--ink, #4A3550); stroke-width: 2.8; fill: none; stroke-linecap: round;
+    }
+    .mc .m-open {
+      fill: #F8777D; stroke: var(--ink, #4A3550); stroke-width: 2.8; stroke-linejoin: round;
+    }
+    .mc .m-small { fill: var(--ink, #4A3550); }
+    .mc .blush { fill: #FF9AA8; opacity: .85; }
+    .mc .sp {
+      fill: var(--yellow, #FFE08A); stroke: var(--ink, #4A3550);
+      stroke-width: 1.5; stroke-linejoin: round;
+    }
+    .mc .zz {
+      font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 14px;
+      fill: var(--text-2, #6B5A70);
+    }
+
+    .mc .e-sleep, .mc .e-joy, .mc .m-small, .mc .m-open, .mc .zz-g, .mc .sp-g { display: none; }
+    .mc-sleepy .e-open, .mc-party .e-open { display: none; }
+    .mc-sleepy .e-sleep, .mc-party .e-joy, .mc-sleepy .m-small,
+    .mc-sleepy .zz-g, .mc-party .m-open, .mc-party .sp-g { display: inline; }
+    .mc-sleepy .m-smile, .mc-party .m-smile { display: none; }
+
+    .mc .mc-all { animation: mc-bob 2.6s ease-in-out infinite; }
+    .mc-sleepy .mc-all { animation-duration: 4.5s; }
+    .mc-party .mc-all { animation: mc-jump .9s ease-in-out infinite; }
+    .mc-hop .mc-hopper { animation: mc-jump .6s ease-out 1; }
+
+    .mc .mc-leaf { transform-box: fill-box; transform-origin: 50% 100%; animation: mc-sway 3s ease-in-out infinite; }
+    .mc .e-open { transform-box: fill-box; transform-origin: center; animation: mc-blink 4s infinite; }
+    .mc .mc-arm { transform-box: fill-box; transform-origin: 50% 0; }
+    .mc .mc-arm-l { transform: rotate(6deg); }
+    .mc .mc-arm-r { transform: rotate(-6deg); }
+    .mc-idle .mc-arm-r, .mc-happy .mc-arm-r { animation: mc-wave 1.6s ease-in-out infinite; }
+    .mc-party .mc-arm-r { animation: mc-cheer-r .5s ease-in-out infinite; }
+    .mc-party .mc-arm-l { animation: mc-cheer-l .5s ease-in-out infinite; }
+    .mc .sp { transform-box: fill-box; transform-origin: center; animation: mc-tw 1s ease-in-out infinite; }
+    .mc .zz { animation: mc-zz 2.4s ease-in-out infinite; }
+
+    @keyframes mc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes mc-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } }
+    @keyframes mc-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes mc-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    @keyframes mc-wave { 0%, 100% { transform: rotate(-110deg); } 50% { transform: rotate(-140deg); } }
+    @keyframes mc-cheer-r { 0%, 100% { transform: rotate(-160deg); } 50% { transform: rotate(-175deg); } }
+    @keyframes mc-cheer-l { 0%, 100% { transform: rotate(160deg); } 50% { transform: rotate(175deg); } }
+    @keyframes mc-tw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+    @keyframes mc-zz { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
+
+    @media (prefers-reduced-motion: reduce) { .mc * { animation: none !important; } }
+  `;
   document.head.appendChild(style);
 
-  // ===== SVG: TEMPEL STAR + SVG LAMA DI SINI (tidak berubah) =====
+  // ===== SVG maskot =====
   var STAR = "M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2Z";
-  var SVG = `<svg class="mc mc-idle" ...>...</svg>`;
+
+  var SVG = `
+    <svg class="mc mc-idle" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse class="mc-shadow" cx="60" cy="112" rx="28" ry="5"/>
+      <g class="mc-hopper">
+        <g class="mc-all">
+          <ellipse class="mc-arm mc-arm-l" cx="25" cy="80" rx="7" ry="11"/>
+          <ellipse class="mc-arm mc-arm-r" cx="95" cy="80" rx="7" ry="11"/>
+          <ellipse class="mc-foot" cx="47" cy="106" rx="9" ry="5"/>
+          <ellipse class="mc-foot" cx="73" cy="106" rx="9" ry="5"/>
+          <ellipse class="mc-body" cx="60" cy="72" rx="34" ry="34"/>
+          <g class="mc-leaf">
+            <path d="M60 30 C52 16 38 18 36 24 C44 34 54 33 60 30Z"/>
+            <path d="M60 30 C68 12 86 12 88 20 C80 34 68 34 60 30Z"/>
+          </g>
+          <path class="mc-stem" d="M60 40 V30"/>
+          <g class="e-open">
+            <ellipse cx="49" cy="68" rx="3.6" ry="4.6"/>
+            <ellipse cx="71" cy="68" rx="3.6" ry="4.6"/>
+          </g>
+          <g class="e-sleep">
+            <path d="M44 68 Q49 72 54 68"/>
+            <path d="M66 68 Q71 72 76 68"/>
+          </g>
+          <g class="e-joy">
+            <path d="M44 70 Q49 62 54 70"/>
+            <path d="M66 70 Q71 62 76 70"/>
+          </g>
+          <circle class="blush" cx="41" cy="77" r="5"/>
+          <circle class="blush" cx="79" cy="77" r="5"/>
+          <path class="m-smile" d="M54 76 Q60 83 66 76"/>
+          <ellipse class="m-small" cx="60" cy="78" rx="2.5" ry="3"/>
+          <path class="m-open" d="M52 75 Q60 90 68 75Z"/>
+          <g class="zz-g">
+            <g transform="translate(86,42)"><text class="zz">z</text></g>
+            <g transform="translate(96,32)"><text class="zz">z</text></g>
+          </g>
+        </g>
+      </g>
+      <g class="sp-g">
+        <g transform="translate(14,40)"><path class="sp" d="${STAR}"/></g>
+        <g transform="translate(106,34)"><path class="sp" d="${STAR}"/></g>
+        <g transform="translate(100,70)"><path class="sp" d="${STAR}"/></g>
+      </g>
+    </svg>
+  `;
 
   var cheering = false;
 
@@ -33,7 +152,7 @@
   function mount() {
     var hero = $(".hero");
     if (!hero) return false;
-    if (hero.querySelector(".mc-wrap")) return false; // sudah ada
+    if (hero.querySelector(".mc-wrap")) return false;
 
     var wrap = document.createElement("div");
     wrap.className = "mc-wrap";
@@ -41,12 +160,12 @@
 
     var old = hero.querySelector(".hero-art");
     if (old) old.replaceWith(wrap);
-    else hero.prepend(wrap); // cadangan kalau .hero-art tidak ada
+    else hero.appendChild(wrap);
 
-    return true; // true = baru dipasang
+    return true;
   }
 
-  // ===== Perbarui ekspresi =====
+  // ===== Perbarui ekspresi, pesan, dan sapaan =====
   function update() {
     var svg = $(".mc-wrap svg");
     if (!svg) return;
@@ -63,8 +182,7 @@
     }
 
     var mood = total === 0 ? "idle" : done === 0 ? "sleepy" : done < total ? "happy" : "party";
-    svg.classList.remove("mc-idle", "mc-sleepy", "mc-happy", "mc-party");
-    svg.classList.add("mc-" + mood);
+    svg.setAttribute("class", "mc mc-" + mood + (svg.classList.contains("mc-hop") ? " mc-hop" : ""));
 
     var tag = $(".hm-tag");
     if (tag && !cheering) tag.textContent = MSG[mood];
@@ -74,11 +192,17 @@
     if (hello) hello.textContent = name ? "Hey, " + name + "!" : "Hey, there!";
   }
 
+  var scheduled = false;
   function ensure() {
-    if (mount()) update();
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      if (mount()) update();
+    });
   }
 
-  // ===== Klik maskot (delegation) =====
+  // ===== Klik maskot =====
   function onMascotClick() {
     var svg = $(".mc-wrap svg");
     if (!svg) return;
@@ -141,27 +265,29 @@
       else if (e.target.closest("#hm-hello")) openName();
     });
 
-    // sambungkan ke renderHome (kalau bisa ditimpa)
+    // sambungkan ke renderHome kalau bisa ditimpa
     if (typeof renderHome === "function") {
       var original = renderHome;
       try {
         renderHome = function () {
-          original.apply(this, arguments);
-          ensure();
+          var r = original.apply(this, arguments);
+          mount();
           update();
+          return r;
         };
       } catch (e) {
         console.warn("BLOOM: renderHome tidak bisa ditimpa, pakai observer saja", e);
       }
     }
 
-    // jaring pengaman: kalau hero dirender ulang dengan cara lain
-    new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
+    // jaring pengaman kalau hero dirender ulang dengan cara lain
+    var home = $("#page-home") || document.body;
+    new MutationObserver(ensure).observe(home, { childList: true, subtree: true });
 
     var ver = $("#ver");
-    if (ver) ver.textContent = "Bloom v14 ✓";
+    if (ver) ver.textContent = VERSION;
 
-    ensure();
+    if (mount()) console.log("BLOOM: maskot berhasil dipasang");
     update();
 
     if (!getName() && !getItem(ASKED_KEY)) setTimeout(openName, 600);
@@ -172,4 +298,9 @@
   } else {
     init();
   }
+
+  window.addEventListener("load", function () {
+    var ver = $("#ver");
+    if (ver) ver.textContent = VERSION;
+  });
 })();
