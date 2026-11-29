@@ -1,4 +1,4 @@
-/* Bloom Memory v6: jurnal foto (Monthly / Yearly) + Notes lama.
+/* Bloom Memory v7: jurnal foto (Monthly / Yearly) + Notes lama.
    Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis).
    v4: saat tanggal diketuk, kenangan tampil sebagai buku scrapbook (spread 2 halaman). */
 (function () {
@@ -8,13 +8,46 @@
   c.className = "card c-pink"; c.id = "mm-entry";
   var h = document.createElement("h2"); h.textContent = "Memory 📸";
   var p = document.createElement("p"); p.id = "mm-entry-note"; p.className = "empty";
-  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v6)";
+  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v7)";
   var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
   b.addEventListener("click", function () {
     if (typeof showPage === "function") showPage("memory");
     if (window.bloomMemoryTab) window.bloomMemoryTab("month");
   });
   c.appendChild(h); c.appendChild(p); c.appendChild(b); my.appendChild(c);
+})();
+
+/* Sambungkan kartu "Memory" di halaman Myself (apa pun id-nya) ke halaman Memory */
+(function () {
+  function isMemCard(n) {
+    var t = (n.textContent || "").replace(/^[^A-Za-z]+/, "");
+    return t.indexOf("Memory") === 0 && t.length < 400;
+  }
+  document.addEventListener("click", function (e) {
+    var my = document.getElementById("page-myself");
+    if (!my || !e.target || !my.contains(e.target)) return;
+    var n = e.target;
+    while (n && n !== my) {
+      if (n.id === "mm-entry") return;
+      if (n.nodeType === 1 && isMemCard(n)) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        if (typeof showPage === "function") showPage("memory");
+        if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+        return;
+      }
+      n = n.parentNode;
+    }
+  }, true);
+  // kartu lama buatan memory.js disembunyikan kalau sudah ada kartu Memory baru
+  setTimeout(function () {
+    var my = document.getElementById("page-myself"), old = document.getElementById("mm-entry");
+    if (!my || !old) return;
+    var found = false;
+    Array.prototype.forEach.call(my.querySelectorAll("*"), function (n) {
+      if (!old.contains(n) && n.children.length < 12 && isMemCard(n)) found = true;
+    });
+    if (found) old.style.display = "none";
+  }, 600);
 })();
 
 try {
@@ -247,6 +280,40 @@ try {
     .mm-pn input { flex: 1; min-width: 0; margin: 0; }
     .mm-pn button { flex: none; width: auto; margin: 0; padding: 8px 12px; }
     .mm-done { width: 100%; }
+
+    /* ===== v7: latar transparan, font, stiker, alat gunting ===== */
+    .mm-vw { background: rgba(230,222,248,.55) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .mm-zm { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(30,20,45,.88); }
+    .mm-zm[hidden], .mm-ct[hidden], .mm-cr[hidden], .mm-tl[hidden], .mm-tray[hidden] { display: none !important; }
+    .mm-em { font-style: normal; line-height: 1; white-space: nowrap; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+    .mm-plain { white-space: pre-wrap; line-height: 1.05; text-shadow: none; }
+    .mm-bead { display: flex; flex-wrap: wrap; gap: .12em; max-width: 90cqw; }
+    .mm-bd { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+      font-size: .8em; font-weight: 800; box-shadow: inset 0 -2px 3px rgba(0,0,0,.18), 0 1.5px 2px rgba(0,0,0,.3); }
+    .mm-dc.mm-pill, .mm-dc.mm-memo { white-space: nowrap; }
+    .mm-tl { margin-bottom: 8px; padding: 8px; border: 2px solid var(--ink); border-radius: 12px; background: var(--surface); }
+    .mm-fs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; }
+    .mm-fs .chip { flex: none; }
+    .mm-sw2 { flex: none; width: 28px; height: 28px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; }
+    .mm-sw2.on { box-shadow: 0 0 0 3px var(--primary); }
+    .mm-sg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 190px; overflow-y: auto; margin-bottom: 8px; padding: 2px; }
+    .mm-sg .mm-sk { width: 100%; height: auto; aspect-ratio: 1; padding: 3px; }
+    .mm-sk img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .mm-em2 { font-size: 1.5rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .mm-imp { font-size: 1.6rem; color: var(--primary); border-style: dashed; }
+    .mm-lw { position: relative; }
+    .mm-lw .mm-sk { width: 100%; }
+    .mm-lx { position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; padding: 0; border: 2px solid var(--ink);
+      border-radius: 50%; background: var(--high); color: #fff; font-size: .55rem; line-height: 1; }
+    .mm-span { grid-column: 1 / -1; }
+    .mm-ct { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg, #e6def8); overflow-y: auto; }
+    .mm-ctt { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 6px; font-weight: 800; }
+    .mm-cw { position: relative; flex: none; align-self: center; margin: 4px 0; touch-action: none; line-height: 0; }
+    .mm-ctc { display: block; border: 2px solid var(--ink); border-radius: 8px;
+      background: repeating-conic-gradient(#d9d2ea 0% 25%, #fff 0% 50%) 50% / 16px 16px; }
+    .mm-cr { position: absolute; border: 2px dashed #7a4ec8; background: rgba(122,78,200,.15); pointer-events: none; }
+    .mm-cc { padding: 6px 14px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+    .mm-cc input[type=range] { flex: 1; }
   `;
   document.head.appendChild(st);
 
@@ -421,7 +488,45 @@ try {
   }
   var F = overlay(), draft = null;
 
-  // ----- Buku scrapbook v6: halaman penuh, geser antar tanggal (animasi lembaran), mode dekorasi -----
+  // ----- Buku scrapbook v7: banyak stiker, banyak font, perpustakaan stiker + alat gunting -----
+  // Font Google (butuh internet saat pertama dimuat)
+  if (!document.getElementById("mm-fonts")) {
+    var lk = document.createElement("link"); lk.id = "mm-fonts"; lk.rel = "stylesheet";
+    lk.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Patrick+Hand&family=Pacifico&family=Permanent+Marker&family=Shadows+Into+Light&family=Sacramento&family=Gloria+Hallelujah&family=Indie+Flower&family=Dancing+Script:wght@700&family=Bangers&family=Lobster&family=Special+Elite&family=Rock+Salt&family=Reenie+Beanie&family=Gaegu:wght@700&family=Press+Start+2P&family=Playfair+Display:wght@700&display=swap";
+    document.head.appendChild(lk);
+  }
+  var FONTS = [
+    ["Fredoka", '"Fredoka", sans-serif', 700], ["Caveat", '"Caveat", cursive', 700], ["Patrick Hand", '"Patrick Hand", cursive', 400],
+    ["Pacifico", '"Pacifico", cursive', 400], ["Permanent Marker", '"Permanent Marker", cursive', 400], ["Shadows Into Light", '"Shadows Into Light", cursive', 400],
+    ["Sacramento", '"Sacramento", cursive', 400], ["Gloria Hallelujah", '"Gloria Hallelujah", cursive', 400], ["Indie Flower", '"Indie Flower", cursive', 400],
+    ["Dancing Script", '"Dancing Script", cursive', 700], ["Bangers", '"Bangers", cursive', 400], ["Lobster", '"Lobster", cursive', 400],
+    ["Special Elite", '"Special Elite", monospace', 400], ["Rock Salt", '"Rock Salt", cursive', 400], ["Reenie Beanie", '"Reenie Beanie", cursive', 400],
+    ["Gaegu", '"Gaegu", cursive', 700], ["Press Start 2P", '"Press Start 2P", monospace', 400], ["Playfair Display", '"Playfair Display", serif', 700]
+  ];
+  var COLS = ["#ffffff", "#111111", "#ff5d8f", "#e5383b", "#ffd23f", "#7ddfb4", "#6ea8ff", "#9b6bff", "#ff9f5a", "#fffdf3"];
+  var DEFC = { pill: "#111111", script: "#ffffff", memo: "#fffdf3", plain: "#111111", bead: "#ffffff" };
+  var DEFF = { pill: 0, script: 1, memo: 2, plain: 3, bead: 0 };
+  var TS = { pill: 6, script: 11, memo: 6.5, plain: 9, bead: 6 };
+  var TSTY = ["pill", "script", "memo", "plain", "bead"];
+  function ink(c) {
+    var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? "#1b1220" : "#ffffff";
+  }
+
+  // Stiker emoji (ratusan)
+  var EMO = {
+    Cute: "🎀 🌸 🌷 🌹 🌺 🌼 🍒 🍓 🍑 🍰 🧁 🍭 🍩 🍪 🍬 ☁️ 🌈 ⭐ 🌟 ✨ 💖 💗 💕 💞 💌 🧸 🐰 🐻 🐱 🐶 🐣 🦋 🐝 🐞 🐚 🌙 ☀️ 🪩 🫧 🩷 🤍 💝 🎠 🪽 🧿 🪞 🍡 🍧 🫐 🍇 🌻".split(" "),
+    Photo: "📷 📸 🎞️ 📼 💿 📀 🎧 🎵 🎶 🎤 📱 ☎️ 📞 💻 🖥️ ⌚ 🔦 💡 🕰️ 📻 📺 🎬 🎟️ 🎫 📮 ✉️ 📌 📍 📎 🖇️ ✂️ 📏 🖍️ 🖊️ 🖋️ 📝 📖 📚 🔖 🗂️ 📅 🗓️ 🔑 🗝️ 🪪 🧷 🪡 🧵 🪢".split(" "),
+    Travel: "✈️ 🗺️ 🧳 🏖️ 🏝️ 🌴 🚲 🛵 🚌 🚃 🚇 🚗 ⛵ 🛶 🏠 🏡 🏰 ⛪ 🎡 🎢 🗼 🗽 🌉 🌅 🌄 🏔️ ⛰️ 🏕️ ⛺ 🔭 🧭 🌍 🌏 🧊 🛍️ 🎒 👒 🕶️ 🩴 🚀 🛸 🚁".split(" "),
+    Food: "☕ 🧋 🍵 🥐 🍞 🥞 🧇 🍳 🥗 🍕 🍔 🍟 🌮 🍣 🍜 🍙 🍱 🍦 🍨 🍫 🍎 🍊 🍋 🍉 🍇 🍍 🥝 🥑 🍅 🥕 🌽 🍄 🥂 🍷 🍹 🍸 🍾 🎂 🥧 🍯 🥨 🧀 🍿 🥤 🧃 🍘 🍢".split(" "),
+    Nature: "🌻 🌿 🍀 🍁 🍂 🍃 🌲 🌳 🌵 🌾 🪻 🪷 🌊 🔥 ❄️ ⛄ 🌪️ ⚡ 🌋 🌛 🌜 🌠 🌌 🪐 🦢 🦊 🐼 🐨 🐸 🦄 🐠 🐬 🐢 🦩 🦜 🕊️ 🐾 🐇 🦔 🐿️ 🦭 🐙 🦀 🐳".split(" "),
+    Party: "🎉 🎊 🎈 🎁 🥳 🪅 🎆 🎇 🧨 🎗️ 🏆 🥇 👑 💎 💍 🔮 🪄 🎭 🎨 🎮 🕹️ 🎲 🎯 🎳 ⚽ 🏀 🎾 🛼 🛹 🎿 🏄 🧘 🎪 🎻 🎸 🥁 🎹".split(" "),
+    Love: "❤️ 🧡 💛 💚 💙 💜 🖤 🤎 💔 ❤️‍🔥 💘 💓 💟 ❣️ 💋 🫶 🤞 ✌️ 🤟 👀 🥹 😍 🥰 😘 😎 🤩 😭 🥺 😊 💭 💬 🗯️ 💤 🫀 👼 🧚 🧜".split(" "),
+    Y2K: "💫 💥 💢 💯 🆒 🆕 🔝 ♾️ ☮️ ☯️ 🪬 ⚜️ ♠️ ♥️ ♦️ ♣️ 🃏 🎴 ➰ 〰️ ➿ 🔱 ⚛️ 🔆 🔅 🔔 📣 🧲 🪙 💸 💳 🛒 🏷️ 📦 🧴 💄 💅 🪮 🧼".split(" ")
+  };
+  var SC = ["My", "Cute", "Photo", "Travel", "Food", "Nature", "Party", "Love", "Y2K", "Doodle"];
+  var curSC = "Cute";
+
   // slot: [left %, top %, lebar %, rotasi, rasio lebar/tinggi]
   var BSL = {
     1: [[4, 3, 92, -1.5, 0.8]],
@@ -440,9 +545,9 @@ try {
   var DP = ["top:-1%;left:-2%", "top:-2%;right:-1%", "top:22%;right:-4%", "top:38%;left:-4%",
     "top:56%;right:-3%", "top:60%;left:-3%", "top:10%;left:40%", "top:44%;left:42%"];
   var CAPS = ["memories ♡", "cutiepies!", "soulmates!", "iloveyou!", "live, laugh, love :)", "oops", "best day ever", "our little life"];
-  var TS = { pill: 6, script: 11, memo: 6.5 };
 
   var store = [], idx = 0, busy = false, editing = false, sel = null, actPg = "l", saveT = null, tapeI = 0;
+  var LIB = {}, LIBIDS = [], libDB = null;
 
   function rnd(seed) {
     var s = (seed * 9301 + 49297) % 233280 || 1;
@@ -453,6 +558,50 @@ try {
   function nextZ(m) { m.zc = (m.zc || 30) + 1; return m.zc; }
   function flush() { clearTimeout(saveT); saveT = null; if (store.length) setMem(store); }
   function persist() { clearTimeout(saveT); saveT = setTimeout(flush, 500); }
+
+  // ----- Perpustakaan stiker (IndexedDB, muat banyak) -----
+  function dbOpen(cb) {
+    if (libDB) return cb(libDB);
+    try {
+      var rq = indexedDB.open("bloom_stickers", 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore("st", { keyPath: "id" }); };
+      rq.onsuccess = function () { libDB = rq.result; cb(libDB); };
+      rq.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function loadLib(cb) {
+    dbOpen(function (db) {
+      if (!db) { if (cb) cb(); return; }
+      var req = db.transaction("st", "readonly").objectStore("st").getAll();
+      req.onsuccess = function () {
+        LIB = {}; LIBIDS = [];
+        req.result.sort(function (a, b) { return a.id - b.id; }).forEach(function (r) { LIB[r.id] = r.data; LIBIDS.push(r.id); });
+        if (cb) cb();
+      };
+      req.onerror = function () { if (cb) cb(); };
+    });
+  }
+  function libPut(data, cb) {
+    var id = newId();
+    dbOpen(function (db) {
+      if (!db) { alert("Sticker library is not available in this browser."); return; }
+      var tx = db.transaction("st", "readwrite");
+      tx.objectStore("st").put({ id: id, data: data });
+      tx.oncomplete = function () { LIB[id] = data; LIBIDS.push(id); if (cb) cb(id); };
+      tx.onerror = function () { alert("Could not save the sticker (storage full?)."); };
+    });
+  }
+  function libDel(id, cb) {
+    dbOpen(function (db) {
+      if (!db) return;
+      var tx = db.transaction("st", "readwrite");
+      tx.objectStore("st").delete(id);
+      tx.oncomplete = function () {
+        delete LIB[id]; LIBIDS = LIBIDS.filter(function (x) { return x !== id; });
+        if (cb) cb();
+      };
+    });
+  }
 
   // tata letak foto: pakai hasil edit (m.lay) kalau ada, kalau tidak pakai slot bawaan
   function layOf(m, gi, sl, fr) {
@@ -508,16 +657,37 @@ try {
     }
   }
 
-  // ----- Dekorasi buatan sendiri (stiker, gambar, tape, teks) -----
+  // ----- Dekorasi buatan sendiri (stiker vektor, emoji, gambar, tape, teks) -----
   function decoEl(o) {
     var n;
     if (o.t === "s") { n = el("span", "mm-dc"); n.innerHTML = svg(o.k, 24); }
-    else if (o.t === "i") { n = el("span", "mm-dc"); var im = el("img"); im.src = o.k; im.alt = ""; im.draggable = false; n.appendChild(im); }
+    else if (o.t === "i" || o.t === "l") {
+      n = el("span", "mm-dc");
+      var im = el("img"); im.src = o.t === "l" ? (LIB[o.k] || "") : o.k; im.alt = ""; im.draggable = false; n.appendChild(im);
+    }
+    else if (o.t === "e") { n = el("span", "mm-dc mm-em", o.k); n.style.fontSize = "30px"; n.style.fontSize = (o.w * 0.8) + "cqw"; }
     else if (o.t === "p") { n = el("span", "mm-dc mm-tp " + o.k); n.style.height = "auto"; n.style.aspectRatio = "3 / 1"; }
-    else { n = el("span", "mm-dc mm-" + o.st, o.k); n.style.fontSize = "14px"; n.style.fontSize = o.s + "cqw"; }
+    else {
+      var fo = FONTS[o.f || 0] || FONTS[0], c = o.c || DEFC[o.st] || "#111111";
+      n = el("span", "mm-dc mm-" + o.st);
+      if (o.st === "bead") {
+        String(o.k).split("").forEach(function (ch) {
+          var b = el("span", "mm-bd", ch === " " ? "" : ch);
+          if (ch === " ") { b.style.background = "none"; b.style.boxShadow = "none"; b.style.width = ".5em"; }
+          else { b.style.background = c; b.style.color = ink(c); }
+          n.appendChild(b);
+        });
+      } else {
+        n.textContent = o.k;
+        if (o.st === "pill" || o.st === "memo") { n.style.background = c; n.style.color = ink(c); }
+        else n.style.color = c;
+      }
+      n.style.fontFamily = fo[1]; n.style.fontWeight = fo[2];
+      n.style.fontSize = "14px"; n.style.fontSize = o.s + "cqw";
+    }
     n.style.left = o.x + "%"; n.style.top = o.y + "%"; n.style.zIndex = o.z;
     n.style.transform = "rotate(" + o.r + "deg)";
-    if (o.t !== "t") n.style.width = o.w + "%";
+    if (o.t === "s" || o.t === "i" || o.t === "l" || o.t === "p") n.style.width = o.w + "%";
     return n;
   }
   function addDecos(m, page, side, ed) {
@@ -554,7 +724,8 @@ try {
       function mv(ev) {
         var a = Math.atan2(ev.clientY - cy, ev.clientX - cx), f = Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0;
         d.r = Math.round(r0 + (a - a0) * 180 / Math.PI);
-        if (d.t === "t") { d.s = Math.round(clamp(v0 * f, 3, 24) * 10) / 10; node.style.fontSize = d.s + "cqw"; }
+        if (d.t === "t") { d.s = Math.round(clamp(v0 * f, 3, 30) * 10) / 10; node.style.fontSize = d.s + "cqw"; }
+        else if (d.t === "e") { d.w = Math.round(clamp(v0 * f, 5, 100) * 10) / 10; node.style.fontSize = (d.w * 0.8) + "cqw"; }
         else { d.w = Math.round(clamp(v0 * f, 5, 100) * 10) / 10; node.style.width = d.w + "%"; }
         node.style.transform = "rotate(" + d.r + "deg)";
       }
@@ -637,7 +808,7 @@ try {
     return bk;
   }
 
-  // ----- Layar penampil (tanpa latar biru, tanpa tombol Close teks) -----
+  // ----- Layar penampil (latar transparan, tanpa tombol Close teks) -----
   var VW = el("div", "mm-vw"); VW.hidden = true;
   var hdr = el("div", "mm-vh"), cnt3 = el("span", "mm-cnt3"), xv = el("button", "mm-cb", "✕");
   xv.setAttribute("aria-label", "Close");
@@ -650,8 +821,8 @@ try {
   nav.appendChild(bPrev); nav.appendChild(bEdit); nav.appendChild(bDeco); nav.appendChild(bNext);
   var tray = el("div", "mm-tray"); tray.hidden = true;
   var zm = el("div", "mm-zm"), zi = el("img"); zm.hidden = true; zm.appendChild(zi);
-  VW.appendChild(hdr); VW.appendChild(stage); VW.appendChild(nav); VW.appendChild(tray); VW.appendChild(zm);
-  document.body.appendChild(VW);
+  VW.appendChild(hdr); VW.appendChild(stage); VW.appendChild(nav); VW.appendChild(tray);
+  document.body.appendChild(VW); document.body.appendChild(zm);
 
   function zoom(src) { zi.src = src; zm.hidden = false; }
   zm.addEventListener("click", function () { zm.hidden = true; });
@@ -731,19 +902,49 @@ try {
   });
 
   // ----- Tray dekorasi -----
-  var tip = el("p", "mm-tip", "Tap an item to select it. Drag to move, drag the corner dot to resize and rotate.");
-  var tools = el("div", "mm-row");
-  var strip = el("div", "mm-sstrip");
-  DK.forEach(function (k) {
-    var b = el("button", "mm-sk"); b.innerHTML = svg(k, 30); b.setAttribute("aria-label", "Add " + k);
-    b.addEventListener("click", function () { addDeco({ t: "s", k: k, w: 20, x: 38, y: 36, r: 0 }); });
-    strip.appendChild(b);
-  });
-  var rowAdd = el("div", "mm-row");
   function chipBtn(row, label, fn) { var b = el("button", "chip", label); b.addEventListener("click", fn); row.appendChild(b); return b; }
-  chipBtn(rowAdd, "Aa Pill", function () { addText("pill"); });
-  chipBtn(rowAdd, "Aa Script", function () { addText("script"); });
-  chipBtn(rowAdd, "Aa Memo", function () { addText("memo"); });
+  var bDone = el("button", "btn-main mm-done", "Done");
+  var tip = el("p", "mm-tip", "Tap an item to select it. Drag to move, drag the corner dot to resize and rotate.");
+  var tools = el("div", "mm-tl");
+  var scRow = el("div", "mm-row"), scGrid = el("div", "mm-sg");
+  SC.forEach(function (c) {
+    var b = chipBtn(scRow, c, function () { curSC = c; drawStickers(); });
+    if (c === curSC) b.classList.add("active");
+  });
+  function drawStickers() {
+    scGrid.innerHTML = "";
+    Array.prototype.forEach.call(scRow.children, function (b) { b.classList.toggle("active", b.textContent === curSC); });
+    if (curSC === "My") {
+      var imp = el("button", "mm-sk mm-imp", "＋"); imp.setAttribute("aria-label", "Import stickers");
+      imp.addEventListener("click", function () { cutIn.click(); });
+      scGrid.appendChild(imp);
+      LIBIDS.forEach(function (id) {
+        var w = el("div", "mm-lw"), b = el("button", "mm-sk"), im = el("img"), x = el("button", "mm-lx", "✕");
+        im.src = LIB[id]; im.alt = ""; b.appendChild(im);
+        b.addEventListener("click", function () { addDeco({ t: "l", k: id, w: 30, x: 30, y: 25, r: 0 }); });
+        x.setAttribute("aria-label", "Delete sticker");
+        x.addEventListener("click", function () { if (confirm("Delete this sticker from your library?")) libDel(id, drawStickers); });
+        w.appendChild(b); w.appendChild(x); scGrid.appendChild(w);
+      });
+      if (!LIBIDS.length) scGrid.appendChild(el("p", "mm-tip mm-span", "Tap ＋ and pick images saved from Pinterest. Crop one sticker, tap its background to erase it, then save."));
+      return;
+    }
+    if (curSC === "Doodle") {
+      DK.forEach(function (k) {
+        var b = el("button", "mm-sk"); b.innerHTML = svg(k, 30); b.setAttribute("aria-label", "Add " + k);
+        b.addEventListener("click", function () { addDeco({ t: "s", k: k, w: 20, x: 38, y: 36, r: 0 }); });
+        scGrid.appendChild(b);
+      });
+      return;
+    }
+    (EMO[curSC] || []).forEach(function (em) {
+      var b = el("button", "mm-sk mm-em2", em);
+      b.addEventListener("click", function () { addDeco({ t: "e", k: em, w: 22, x: 36, y: 34, r: 0 }); });
+      scGrid.appendChild(b);
+    });
+  }
+  var rowAdd = el("div", "mm-row");
+  TSTY.forEach(function (st) { chipBtn(rowAdd, "Aa " + st, function () { addText(st); }); });
   chipBtn(rowAdd, "Tape", function () { addDeco({ t: "p", k: ["a", "b", "c", "d"][tapeI++ % 4], w: 34, x: 30, y: 20, r: -12 }); });
   var imgIn = el("input"); imgIn.type = "file"; imgIn.accept = "image/*"; imgIn.hidden = true; document.body.appendChild(imgIn);
   chipBtn(rowAdd, "＋ Image", function () { imgIn.click(); });
@@ -757,7 +958,7 @@ try {
   pb2.addEventListener("click", function () {
     var q = (pq.value || "").trim() || "scrapbook stickers png";
     window.open("https://www.pinterest.com/search/pins/?q=" + encodeURIComponent(q), "_blank");
-    tip.textContent = "Save a sticker (PNG) from Pinterest, come back here and tap ＋ Image.";
+    tip.textContent = "Save images from Pinterest, come back, open My ➜ ＋ to cut out stickers.";
     tip.hidden = false;
   });
   pn.appendChild(pq); pn.appendChild(pb2);
@@ -771,19 +972,18 @@ try {
     var m = store[idx]; delete m.lay; delete m.deco; delete m.noauto; delete m.nonote; delete m.zc;
     sel = null; persist(); redraw();
   });
-  var bDone = el("button", "btn-main mm-done", "Done");
   bDone.addEventListener("click", function () {
     editing = false; clearSel(); flush();
     nav.hidden = false; tray.hidden = true;
     renderStage(false);
   });
-  [tip, tools, strip, rowAdd, pn, rowOpt, bDone].forEach(function (n) { tray.appendChild(n); });
+  [bDone, tip, tools, scRow, scGrid, rowAdd, pn, rowOpt].forEach(function (n) { tray.appendChild(n); });
 
   bDeco.addEventListener("click", function () {
     editing = true; sel = null; actPg = "l";
     nav.hidden = true; tray.hidden = false;
     tip.textContent = "Tap an item to select it. Drag to move, drag the corner dot to resize and rotate.";
-    renderStage(false); updTools();
+    renderStage(false); updTools(); drawStickers();
   });
 
   function updOpts() {
@@ -802,24 +1002,48 @@ try {
     tools.innerHTML = ""; tools.hidden = !sel || !sel.ref; tip.hidden = !!(sel && sel.ref);
     if (!sel || !sel.ref) return;
     var m = sel.m, ref = sel.ref, d = dataOf(m, ref);
-    chipBtn(tools, "Front", function () { d.z = nextZ(m); if (sel && sel.node) sel.node.style.zIndex = d.z; persist(); });
+    var r1 = el("div", "mm-row"); tools.appendChild(r1);
+    chipBtn(r1, "Front", function () { d.z = nextZ(m); if (sel && sel.node) sel.node.style.zIndex = d.z; persist(); });
     if (ref.k === "p") {
-      chipBtn(tools, "Frame ↻", function () { d.fr = FR[(FR.indexOf(d.fr) + 1) % FR.length]; persist(); redraw(); });
-    } else {
-      if (d.t === "t") chipBtn(tools, "Aa Edit", function () {
-        var t = prompt("Text", d.k);
-        if (t !== null && String(t).trim()) { d.k = String(t).trim().slice(0, 60); persist(); redraw(); }
-      });
-      chipBtn(tools, "Copy", function () {
-        var c = JSON.parse(JSON.stringify(d));
-        c.id = newId(); c.x = clamp(c.x + 5, 0, 90); c.y = clamp(c.y + 5, 0, 90); c.z = nextZ(m);
-        m.deco.push(c); sel = { key: "d" + c.id }; persist(); redraw();
-      });
-      chipBtn(tools, "Delete", function () {
-        m.deco = m.deco.filter(function (x) { return x.id !== d.id; });
-        sel = null; persist(); redraw();
-      });
+      chipBtn(r1, "Frame ↻", function () { d.fr = FR[(FR.indexOf(d.fr) + 1) % FR.length]; persist(); redraw(); });
+      return;
     }
+    if (d.t === "t") chipBtn(r1, "Aa Edit", function () {
+      var t = prompt("Text", d.k);
+      if (t !== null && String(t).trim()) { d.k = String(t).trim().slice(0, 60); persist(); redraw(); }
+    });
+    chipBtn(r1, "Copy", function () {
+      var c = JSON.parse(JSON.stringify(d));
+      c.id = newId(); c.x = clamp(c.x + 5, 0, 90); c.y = clamp(c.y + 5, 0, 90); c.z = nextZ(m);
+      m.deco.push(c); sel = { key: "d" + c.id }; persist(); redraw();
+    });
+    chipBtn(r1, "Delete", function () {
+      m.deco = m.deco.filter(function (x) { return x.id !== d.id; });
+      sel = null; persist(); redraw();
+    });
+    if (d.t !== "t") return;
+    var r2 = el("div", "mm-row");
+    TSTY.forEach(function (st) {
+      var b = chipBtn(r2, st, function () { d.st = st; if (!d.cu) d.c = DEFC[st]; persist(); redraw(); });
+      if (d.st === st) b.classList.add("active");
+    });
+    tools.appendChild(r2);
+    var fs = el("div", "mm-fs");
+    FONTS.forEach(function (f, i) {
+      var b = el("button", "chip" + ((d.f || 0) === i ? " active" : ""), f[0]);
+      b.style.fontFamily = f[1];
+      b.addEventListener("click", function () { d.f = i; persist(); redraw(); });
+      fs.appendChild(b);
+    });
+    tools.appendChild(fs);
+    var cs = el("div", "mm-fs");
+    COLS.forEach(function (c) {
+      var b = el("button", "mm-sw2"); b.style.background = c; b.setAttribute("aria-label", "Color " + c);
+      if ((d.c || DEFC[d.st]) === c) b.classList.add("on");
+      b.addEventListener("click", function () { d.c = c; d.cu = 1; persist(); redraw(); });
+      cs.appendChild(b);
+    });
+    tools.appendChild(cs);
   }
   function addDeco(o) {
     var m = store[idx];
@@ -830,9 +1054,9 @@ try {
   function addText(st) {
     var t = prompt("Text", "");
     if (t === null || !String(t).trim()) return;
-    addDeco({ t: "t", st: st, k: String(t).trim().slice(0, 60), s: TS[st], x: 12, y: 34, r: -4 });
+    addDeco({ t: "t", st: st, k: String(t).trim().slice(0, 60), s: TS[st], f: DEFF[st], c: DEFC[st], x: 12, y: 34, r: -4 });
   }
-  // kecilkan gambar stiker, tetap transparan
+  // kecilkan gambar langsung (tanpa perpustakaan), tetap transparan
   function shrinkSticker(file, cb) {
     var r = new FileReader();
     r.onload = function () {
@@ -849,6 +1073,149 @@ try {
     r.onerror = function () { cb(null); };
     r.readAsDataURL(file);
   }
+
+  // ----- Alat gunting stiker: crop satu stiker dari lembar Pinterest + hapus latar -----
+  var CT = el("div", "mm-ct"); CT.hidden = true;
+  var ctt = el("div", "mm-ctt"), ctn = el("span", ""), ctClose = el("button", "mm-cb", "✕");
+  ctClose.setAttribute("aria-label", "Close");
+  ctt.appendChild(ctn); ctt.appendChild(ctClose);
+  var cw = el("div", "mm-cw"), ctCv = el("canvas", "mm-ctc"), crR = el("div", "mm-cr"); crR.hidden = true;
+  cw.appendChild(ctCv); cw.appendChild(crR);
+  var ctMsg = el("p", "mm-tip", ""), ctMode = "crop", ctQ = [], ctTotal = 0, ctH = [], ctO = null, crS = null;
+  var rowM = el("div", "mm-row"), rowT = el("div", "mm-pn"), rowB = el("div", "mm-row");
+  var mCrop = chipBtn(rowM, "1 · Crop", function () { setMode("crop"); });
+  var mErase = chipBtn(rowM, "2 · Erase background", function () { setMode("erase"); });
+  var tolIn = el("input"); tolIn.type = "range"; tolIn.min = "5"; tolIn.max = "90"; tolIn.value = "35";
+  var glLb = el("label", "mm-tip", "All matching colors "), glob = el("input"); glob.type = "checkbox"; glLb.appendChild(glob);
+  rowT.appendChild(tolIn); rowT.appendChild(glLb);
+  chipBtn(rowB, "Undo", function () {
+    var s = ctH.pop(); if (!s) return;
+    ctCv.width = s.width; ctCv.height = s.height; ctCv.getContext("2d").putImageData(s, 0, 0); ctFit();
+  });
+  chipBtn(rowB, "Reset", function () { ctReset(); setMode("crop"); });
+  var bSaveSt = el("button", "btn-main", "Save sticker"), bNextF = el("button", "btn-main btn-soft", "Next ›");
+  var rowS2 = el("div", "mm-nv"); rowS2.appendChild(bSaveSt); rowS2.appendChild(bNextF);
+  var cc = el("div", "mm-cc");
+  [rowM, ctMsg, rowT, rowB, rowS2].forEach(function (n) { cc.appendChild(n); });
+  CT.appendChild(ctt); CT.appendChild(cw); CT.appendChild(cc);
+  document.body.appendChild(CT);
+
+  var cutIn = el("input"); cutIn.type = "file"; cutIn.accept = "image/*"; cutIn.multiple = true; cutIn.hidden = true;
+  document.body.appendChild(cutIn);
+  cutIn.addEventListener("change", function () {
+    var fs = Array.prototype.slice.call(cutIn.files || []); cutIn.value = "";
+    if (!fs.length) return;
+    ctQ = fs; ctTotal = fs.length; CT.hidden = false; ctNext();
+  });
+  function setMode(m) {
+    ctMode = m;
+    mCrop.classList.toggle("active", m === "crop"); mErase.classList.toggle("active", m === "erase");
+    ctMsg.textContent = m === "crop" ? "Drag a box around ONE sticker (or skip if it's already a single image)." : "Tap the background to make it transparent. Raise the slider if bits are left.";
+  }
+  function ctFit() {
+    var aw = CT.clientWidth - 30, ah = Math.max(160, window.innerHeight - 360);
+    var s = Math.min(aw / ctCv.width, ah / ctCv.height, 3);
+    ctCv.style.width = Math.round(ctCv.width * s) + "px"; ctCv.style.height = Math.round(ctCv.height * s) + "px";
+  }
+  function ctPush() {
+    ctH.push(ctCv.getContext("2d").getImageData(0, 0, ctCv.width, ctCv.height));
+    if (ctH.length > 6) ctH.shift();
+  }
+  function ctReset() {
+    if (!ctO) return;
+    ctCv.width = ctO.width; ctCv.height = ctO.height; ctCv.getContext("2d").putImageData(ctO, 0, 0); ctH = []; ctFit();
+  }
+  function ctNext() {
+    var f = ctQ.shift();
+    if (!f) { CT.hidden = true; drawStickers(); return; }
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var sc = Math.min(1, 1600 / Math.max(im.width, im.height));
+      ctCv.width = Math.max(1, Math.round(im.width * sc)); ctCv.height = Math.max(1, Math.round(im.height * sc));
+      var g = ctCv.getContext("2d"); g.clearRect(0, 0, ctCv.width, ctCv.height); g.drawImage(im, 0, 0, ctCv.width, ctCv.height);
+      URL.revokeObjectURL(url);
+      ctO = g.getImageData(0, 0, ctCv.width, ctCv.height); ctH = [];
+      ctn.textContent = "Cut stickers · image " + (ctTotal - ctQ.length) + " / " + ctTotal;
+      setMode("crop"); ctFit();
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); ctNext(); };
+    im.src = url;
+  }
+  function floodErase(x, y, tol, all) {
+    var w = ctCv.width, h = ctCv.height, g = ctCv.getContext("2d"), im = g.getImageData(0, 0, w, h), d = im.data;
+    x = clamp(x, 0, w - 1); y = clamp(y, 0, h - 1);
+    var i0 = (y * w + x) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2], t2 = tol * tol * 3;
+    if (d[i0 + 3] === 0) return;
+    function near(i) { var a = d[i] - r0, b = d[i + 1] - g0, c = d[i + 2] - b0; return d[i + 3] > 0 && a * a + b * b + c * c <= t2; }
+    if (all) {
+      for (var i = 0; i < d.length; i += 4) if (near(i)) d[i + 3] = 0;
+    } else {
+      var seen = new Uint8Array(w * h), st = [x + y * w];
+      seen[st[0]] = 1;
+      while (st.length) {
+        var p = st.pop(), px = p % w;
+        d[p * 4 + 3] = 0;
+        if (px > 0 && !seen[p - 1] && near((p - 1) * 4)) { seen[p - 1] = 1; st.push(p - 1); }
+        if (px < w - 1 && !seen[p + 1] && near((p + 1) * 4)) { seen[p + 1] = 1; st.push(p + 1); }
+        if (p >= w && !seen[p - w] && near((p - w) * 4)) { seen[p - w] = 1; st.push(p - w); }
+        if (p < w * (h - 1) && !seen[p + w] && near((p + w) * 4)) { seen[p + w] = 1; st.push(p + w); }
+      }
+    }
+    g.putImageData(im, 0, 0);
+  }
+  function crUpd(x, y) {
+    crR.style.left = Math.min(crS.x, x) + "px"; crR.style.top = Math.min(crS.y, y) + "px";
+    crR.style.width = Math.abs(x - crS.x) + "px"; crR.style.height = Math.abs(y - crS.y) + "px";
+  }
+  cw.addEventListener("pointerdown", function (e) {
+    var r = ctCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (ctMode === "erase") {
+      ctPush();
+      floodErase(Math.floor(x * ctCv.width / r.width), Math.floor(y * ctCv.height / r.height), +tolIn.value, glob.checked);
+      return;
+    }
+    crS = { x: clamp(x, 0, r.width), y: clamp(y, 0, r.height) }; crR.hidden = false; crUpd(crS.x, crS.y);
+    try { cw.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  cw.addEventListener("pointermove", function (e) {
+    if (!crS) return;
+    var r = ctCv.getBoundingClientRect();
+    crUpd(clamp(e.clientX - r.left, 0, r.width), clamp(e.clientY - r.top, 0, r.height));
+  });
+  cw.addEventListener("pointerup", function (e) {
+    if (!crS) return;
+    var r = ctCv.getBoundingClientRect(), x = clamp(e.clientX - r.left, 0, r.width), y = clamp(e.clientY - r.top, 0, r.height);
+    var a = crS, sx = ctCv.width / r.width, sy = ctCv.height / r.height; crS = null; crR.hidden = true;
+    var cx = Math.round(Math.min(a.x, x) * sx), cy = Math.round(Math.min(a.y, y) * sy);
+    var cwid = Math.min(ctCv.width - cx, Math.round(Math.abs(x - a.x) * sx)), chei = Math.min(ctCv.height - cy, Math.round(Math.abs(y - a.y) * sy));
+    if (cwid < 12 || chei < 12) return;
+    ctPush();
+    var t = document.createElement("canvas"); t.width = cwid; t.height = chei;
+    t.getContext("2d").drawImage(ctCv, cx, cy, cwid, chei, 0, 0, cwid, chei);
+    ctCv.width = cwid; ctCv.height = chei; ctCv.getContext("2d").drawImage(t, 0, 0);
+    ctFit(); setMode("erase");
+  });
+  bSaveSt.addEventListener("click", function () {
+    var w = ctCv.width, h = ctCv.height, d = ctCv.getContext("2d").getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1, x, y;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) { alert("Nothing left to save."); return; }
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1, sc = Math.min(1, 360 / Math.max(bw, bh)), o = document.createElement("canvas");
+    o.width = Math.max(1, Math.round(bw * sc)); o.height = Math.max(1, Math.round(bh * sc));
+    o.getContext("2d").drawImage(ctCv, x0, y0, bw, bh, 0, 0, o.width, o.height);
+    libPut(o.toDataURL("image/webp", 0.9), function () {
+      ctReset(); setMode("crop");
+      ctMsg.textContent = "Saved ✓ (" + LIBIDS.length + " in your library). Crop the next sticker, or tap Next.";
+    });
+  });
+  bNextF.addEventListener("click", ctNext);
+  ctClose.addEventListener("click", function () { CT.hidden = true; ctQ = []; drawStickers(); });
+
+  loadLib(function () {
+    if (!VW.hidden && store.length && !editing && !busy) renderStage(false);
+    drawStickers();
+  });
 
   // ----- Kamera layar penuh ala Instagram -----
   var cam = el("div", "mm-cam"); cam.hidden = true;
@@ -1009,3 +1376,4 @@ try {
   var ep = document.getElementById("mm-entry-note");
   if (ep) { ep.textContent = "Memory error: " + (err && err.message ? err.message : err); ep.style.fontWeight = "800"; }
 }
+
