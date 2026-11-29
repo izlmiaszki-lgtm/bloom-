@@ -74,13 +74,13 @@
       <p class="empty">No goals yet. The Goals page is coming soon.</p>
     </section>
 
-    <div class="two">
+    <div class="two" hidden>
       <button class="mini c-sky" id="hm-next"><b>Next up</b><span id="hm-nexttext"></span></button>
       <button class="mini c-yellow" id="hm-note"><b>Latest note</b><span id="hm-notetext"></span></button>
     </div>
 
     <div class="banner" id="hm-msg"></div>
-    <button class="btn-main" id="just-start">Just Start</button>
+    <button class="btn-main" id="just-start" hidden>Just Start</button>
     <p class="small ver" id="ver">memuat...</p>
   </main>
 
@@ -158,7 +158,7 @@
     </section>
   </main>
 
-  <!-- MEMORY (diisi notes.js) -->
+  <!-- MEMORY (diisi memory.js) -->
   <main class="page" id="page-memory" hidden>
     <h1 class="greeting">Memory</h1>
   </main>
@@ -183,7 +183,7 @@
     </section>
   </main>
 
-  <!-- MYSELF (diisi habits.js dan backup.js) -->
+  <!-- MYSELF (diisi myself.js, notes.js, dan backup.js) -->
   <main class="page" id="page-myself" hidden>
     <h1 class="greeting">Myself</h1>
     <p class="subtitle">Small habits, no pressure.</p>
@@ -196,7 +196,7 @@
       <h2>New task</h2>
       <label>Task name</label>
       <input id="f-name" class="capture" type="text" placeholder="e.g. Study mathematics">
-            <label>Category</label>
+      <label>Category</label>
       <div class="chips cat-chips" id="cat-chips"></div>
       <button class="linkbtn" id="cat-manage" type="button">Manage categories</button>
       <label>Date (optional)</label>
@@ -238,15 +238,12 @@
   <script src="notes.js"></script>
   <script src="memory.js"></script>
   <script src="backup.js"></script>
-  <script src="habits.js"></script>
   <script src="goals.js"></script>
   <script src="mascot.js"></script>
   <script src="books.js"></script>
   <script src="myself.js"></script>
-  
+
   <script>
-    var v = document.getElementById("ver");
-    if (v) v.textContent = "Bloom v19 ✓";
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js");
