@@ -53,6 +53,7 @@ function getTasks() {
     if (x.time === undefined) { x.time = ""; changed = true; }
     if (!x.repeat) { x.repeat = "none"; changed = true; }
     if (!Array.isArray(x.days)) { x.days = []; changed = true; }
+    if (x.until === undefined) { x.until = ""; changed = true; }
   });
   if (changed) save("bloom_tasks", t);
   return t;
@@ -113,6 +114,7 @@ function isRep(t) { return t.repeat === "daily" || t.repeat === "weekly"; }
 function occursOn(t, ds) {
   if (!isRep(t)) return t.date === ds;
   if (t.date && ds < t.date) return false;
+  if (t.until && ds > t.until) return false;
   if (t.repeat === "daily") return true;
   return (t.days || []).indexOf(parseYmd(ds).getDay()) !== -1;
 }
@@ -185,7 +187,7 @@ function taskRow(t, full, ds) {
     dot.style.background = cat.color;
     var info = [cat.name];
     if (t.time) info.push(t.time);
-    if (isRep(t)) info.push(repLabel(t));
+    if (isRep(t)) { info.push(repLabel(t)); if (t.until) info.push("until " + dateLabel(t.until)); }
     else if (t.date) info.push(dateLabel(t.date));
     if (t.est) info.push(t.est + " min");
     var mt = document.createElement("span");
@@ -414,11 +416,15 @@ var REP_OPTS = [["none", "No repeat"], ["daily", "Every day"], ["weekly", "Certa
     });
     days.appendChild(c);
   });
-  [lab("Time (optional)"), time, lab("Repeat"), rep, days].forEach(function (n) { box.insertBefore(n, row); });
+  var uLab = lab("Repeat until (optional)"); uLab.id = "f-lab-until";
+  var until = document.createElement("input");
+  until.id = "f-until"; until.type = "date"; until.className = "capture";
+  [lab("Time (optional)"), time, lab("Repeat"), rep, days, uLab, until].forEach(function (n) { box.insertBefore(n, row); });
 })();
 function renderRepeat() {
   document.querySelectorAll("#f-rep .chip").forEach(function (c) { c.classList.toggle("active", c.dataset.r === chosenRep); });
   $("#f-days").hidden = chosenRep !== "weekly";
+  $("#f-lab-until").hidden = $("#f-until").hidden = chosenRep === "none";
   document.querySelectorAll("#f-days .chip").forEach(function (c) { c.classList.toggle("active", chosenDays.indexOf(+c.dataset.d) !== -1); });
   var dl = $("#f-date").previousElementSibling;
   if (dl) dl.textContent = chosenRep === "none" ? "Date (optional)" : "Starts on (optional)";
@@ -439,6 +445,7 @@ function openSheet() {
   $("#f-date").value = def;
   $("#f-est").value = "";
   $("#f-time").value = "";
+  $("#f-until").value = "";
   chosenCat = "other"; chosenRep = "none"; chosenDays = [];
   showSheet("New task");
 }
@@ -448,6 +455,7 @@ function openEdit(t) {
   $("#f-date").value = t.date || "";
   $("#f-est").value = t.est || "";
   $("#f-time").value = t.time || "";
+  $("#f-until").value = t.until || "";
   chosenCat = t.cat || "other"; chosenRep = t.repeat || "none"; chosenDays = (t.days || []).slice();
   showSheet("Edit task");
 }
@@ -462,8 +470,10 @@ $("#f-save").addEventListener("click", function () {
   if (name === "") { $("#f-name").focus(); return; }
   var days = chosenRep === "weekly" ? chosenDays.slice() : [];
   if (chosenRep === "weekly" && !days.length) days = [parseYmd($("#f-date").value || todayStr).getDay()];
+  var until = chosenRep === "none" ? "" : $("#f-until").value, start = $("#f-date").value;
+  if (until && start && until < start) { alert("The end date must be on or after the start date."); $("#f-until").focus(); return; }
   var data = {
-    text: name, cat: chosenCat, date: $("#f-date").value, est: parseInt($("#f-est").value, 10) || 0,
+    until: until, text: name, cat: chosenCat, date: $("#f-date").value, est: parseInt($("#f-est").value, 10) || 0,
     time: $("#f-time").value || "", repeat: chosenRep, days: days
   };
   var tasks = getTasks();
