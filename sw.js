@@ -1,5 +1,6 @@
-const CACHE = "bloom-v19";
-const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "backup.js", "habits.js", "goals.js", "mascot.js", "manifest.json"];
+const CACHE = "bloom-v20";
+const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "books.js", "backup.js", "habits.js", "goals.js", "mascot.js", "manifest.json"];
+
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
@@ -13,9 +14,8 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-    })
+    }).then(function () { return self.clients.claim(); })
   );
-  self.clients.claim();
 });
 
 // Online: selalu ambil versi terbaru. Offline: pakai salinan tersimpan.
@@ -25,8 +25,10 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(
     fetch(e.request, { cache: "no-cache" })
       .then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        if (res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        }
         return res;
       })
       .catch(function () {
