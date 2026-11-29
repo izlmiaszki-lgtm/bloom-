@@ -5,52 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bloom</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#71866B">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#D9D0F5">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <div class="backbar" id="backbar" hidden>
+    <button class="chip" id="back-btn">← Home</button>
+  </div>
+
+  <!-- HOME -->
   <main class="page" id="page-home">
-    <p class="small" id="date-text"></p>
-    <h1 class="greeting" id="greeting-text">Halo 🌱</h1>
-
-    <div class="week" id="week"></div>
-
-    <div class="stats">
-      <div class="stat"><span>Selesai</span><b id="stat-done">0</b></div>
-      <div class="stat"><span>Tersisa</span><b id="stat-left">0</b></div>
+    <div class="top">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-5 3-8 8-8 0 5-3 8-8 8z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg>
+        <span>Bloom</span>
+      </div>
+      <button class="icon-btn" id="hm-gear" aria-label="Pengaturan dan backup">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      </button>
     </div>
 
-    <section class="card">
-      <h2>Today's Focus</h2>
-      <p class="empty" id="empty-text">Belum ada tugas. Tulis satu di bawah.</p>
-      <ul class="task-list" id="task-list"></ul>
-      <input id="task-input" class="capture" type="text" placeholder="Tambah cepat, lalu tekan Enter...">
+    <div class="hero">
+      <div class="hero-text">
+        <p class="hm-date" id="hm-date"></p>
+        <h1 class="hm-hello" id="hm-hello">Hello!</h1>
+        <p class="hm-tag">Make room for what matters.</p>
+      </div>
+      <svg class="hero-art" viewBox="0 0 140 140" aria-hidden="true">
+        <defs>
+          <g id="fl">
+            <circle cx="0" cy="-9" r="7" fill="#F48FB1" stroke="#4A3550" stroke-width="1.6"/>
+            <circle cx="8.6" cy="-2.8" r="7" fill="#F48FB1" stroke="#4A3550" stroke-width="1.6"/>
+            <circle cx="5.3" cy="7.3" r="7" fill="#F48FB1" stroke="#4A3550" stroke-width="1.6"/>
+            <circle cx="-5.3" cy="7.3" r="7" fill="#F48FB1" stroke="#4A3550" stroke-width="1.6"/>
+            <circle cx="-8.6" cy="-2.8" r="7" fill="#F48FB1" stroke="#4A3550" stroke-width="1.6"/>
+            <circle cx="0" cy="0" r="5.5" fill="#FFE08A" stroke="#4A3550" stroke-width="1.6"/>
+          </g>
+        </defs>
+        <path d="M70 92V52M70 92L40 66M70 92L100 64" stroke="#4A3550" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M70 92V52M70 92L40 66M70 92L100 64" stroke="#7BC89C" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <use href="#fl" transform="translate(70,40) scale(1.25)"/>
+        <use href="#fl" transform="translate(38,62)"/>
+        <use href="#fl" transform="translate(102,60)"/>
+        <path d="M44 94H96L90 130H50Z" fill="#F7A6B8" stroke="#4A3550" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="39" y="86" width="62" height="13" rx="5" fill="#F48FB1" stroke="#4A3550" stroke-width="3"/>
+        <path d="M57 110q4 4 8 0M75 110q4 4 8 0" stroke="#4A3550" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M66 117q4 4 8 0" stroke="#4A3550" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="53" cy="115" r="3.2" fill="#FF9AA8"/>
+        <circle cx="87" cy="115" r="3.2" fill="#FF9AA8"/>
+      </svg>
+    </div>
+
+    <section class="card c-mint">
+      <div class="prog-top"><span>Today's progress</span><span id="hm-count"></span></div>
+      <div class="prog-row"><b id="hm-pct">0%</b><div class="bar"><i id="hm-fill"></i></div></div>
     </section>
 
-    <button class="btn-main" id="just-start">Just Start</button>
-    <p class="small" id="ver" style="text-align:center;margin-top:16px">memuat...</p>
-  </main>
+    <section class="card">
+      <div class="hd-row"><h2>Today's tasks</h2><button class="linkbtn" id="hm-seeall">See all →</button></div>
+      <div id="hm-tasks"></div>
+      <button class="linkbtn" id="hm-add">+ Add task</button>
+    </section>
 
-  <main class="page" id="page-plan" hidden>
-    <h1 class="greeting">Plan</h1>
+    <section class="card">
+      <div class="hd-row"><h2>My goals</h2><button class="linkbtn" id="hm-goals">See all →</button></div>
+      <p class="empty">No goals yet. The Goals page is coming soon.</p>
+    </section>
 
-    <div class="chips left" id="views">
-      <button class="chip active" data-v="tasks">Tugas</button>
-      <button class="chip" data-v="calendar">Kalender</button>
+    <div class="two">
+      <button class="mini c-sky" id="hm-next"><b>Next up</b><span id="hm-nexttext"></span></button>
+      <button class="mini c-yellow" id="hm-note"><b>Latest note</b><span id="hm-notetext"></span></button>
     </div>
 
-    <div id="view-tasks">
-      <div class="chips left" id="filters">
-        <button class="chip active" data-f="today">Hari ini</button>
-        <button class="chip" data-f="upcoming">Mendatang</button>
-        <button class="chip" data-f="none">Tanpa jadwal</button>
-        <button class="chip" data-f="done">Selesai</button>
-      </div>
+    <div class="banner" id="hm-msg"></div>
+    <button class="btn-main" id="just-start">Just Start</button>
+    <p class="small ver" id="ver">memuat...</p>
+  </main>
+
+  <!-- PLAN -->
+  <main class="page" id="page-plan" hidden>
+    <h1 class="greeting">My Plan</h1>
+    <p class="subtitle">Small actions, bigger direction.</p>
+
+    <div class="chips" id="views">
+      <button class="chip active" data-v="daily">Daily</button>
+      <button class="chip" data-v="calendar">Calendar</button>
+    </div>
+
+    <div id="view-daily">
       <section class="card">
-        <p class="empty" id="plan-empty"></p>
-        <ul class="task-list" id="plan-list"></ul>
+        <div class="prog-top"><span id="pl-date"></span><span>Today</span></div>
+        <div class="prog-row"><b id="pl-count" style="font-size:1.4rem;min-width:70px">0 / 0</b><div class="bar"><i id="pl-fill"></i></div></div>
+      </section>
+      <section class="card">
+        <div class="hd-row"><h2>My daily targets</h2><button class="linkbtn" id="pl-add">+ Add</button></div>
+        <p class="empty" id="pl-empty">Nothing here yet. Tap + Add.</p>
+        <div id="pl-list"></div>
+      </section>
+      <section class="card c-sky" id="pl-upcard">
+        <h2>Coming up</h2>
+        <div id="pl-up"></div>
       </section>
     </div>
 
@@ -62,79 +118,97 @@
           <button class="cal-nav" id="cal-next" aria-label="Bulan berikutnya">›</button>
         </div>
         <div class="cal-week">
-          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
       </section>
       <section class="card">
         <h2 id="day-title"></h2>
         <p class="empty" id="day-empty"></p>
-        <ul class="task-list" id="day-list"></ul>
+        <div id="day-list"></div>
       </section>
     </div>
   </main>
 
+  <!-- FOCUS (Just Start) -->
   <main class="page" id="page-focus" hidden>
-    <button class="back" id="focus-back">← Kembali</button>
-    <h1 class="greeting" style="margin-top:12px">Just Start</h1>
-    <p class="subtitle">Mulai kecil. Beberapa menit saja sudah cukup.</p>
-
-    <div class="timer-wrap">
-      <div class="timer-circle">
-        <svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>
-        <div class="time" id="time">10:00</div>
+    <h1 class="greeting">Just Start</h1>
+    <p class="subtitle">Start small. A few minutes is enough.</p>
+    <section class="card c-mint timer-card">
+      <svg class="tomato" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="58" r="32" fill="#F8777D" stroke="#4A3550" stroke-width="3"/>
+        <path d="M50 28q-10-10-22-4 8 11 22 4zM50 28q10-10 22-4-8 11-22 4z" fill="#7BC89C" stroke="#4A3550" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M50 28V19" stroke="#4A3550" stroke-width="3" stroke-linecap="round"/>
+        <path d="M37 58q4 4 8 0M55 58q4 4 8 0M46 67q4 4 8 0" stroke="#4A3550" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="34" cy="65" r="3.5" fill="#FF9AA8"/>
+        <circle cx="66" cy="65" r="3.5" fill="#FF9AA8"/>
+      </svg>
+      <div class="time" id="time">10:00</div>
+      <div class="chips" id="chips">
+        <button class="chip" data-min="5">5m</button>
+        <button class="chip active" data-min="10">10m</button>
+        <button class="chip" data-min="25">25m</button>
+        <button class="chip" data-min="45">45m</button>
       </div>
-    </div>
-
-    <div class="chips" id="chips">
-      <button class="chip" data-min="5">5m</button>
-      <button class="chip active" data-min="10">10m</button>
-      <button class="chip" data-min="25">25m</button>
-      <button class="chip" data-min="45">45m</button>
-    </div>
-
-    <div class="row">
-      <button class="btn-main" id="timer-btn">Mulai</button>
-      <button class="btn-main btn-soft" id="reset-btn">Reset</button>
-    </div>
-    <p class="msg" id="timer-msg"></p>
+      <div class="row">
+        <button class="btn-main" id="timer-btn">Start</button>
+        <button class="btn-main btn-soft" id="reset-btn">Reset</button>
+      </div>
+      <p class="msg" id="timer-msg"></p>
+    </section>
   </main>
 
+  <!-- MEMORY (diisi notes.js) -->
   <main class="page" id="page-memory" hidden>
     <h1 class="greeting">Memory</h1>
-    <p class="subtitle">Catatan dan informasi penting akan ada di sini.</p>
   </main>
 
+  <!-- GOALS -->
   <main class="page" id="page-goals" hidden>
-    <h1 class="greeting">Goals</h1>
-    <p class="subtitle">Tujuan jangka panjang akan ada di sini.</p>
+    <h1 class="greeting">My Goals</h1>
+    <p class="subtitle">Long-term direction, without pressure.</p>
+    <section class="card c-yellow">
+      <h2>Coming soon 🌱</h2>
+      <p class="empty" style="color:var(--on)">Yearly, monthly, and weekly goals will live here.</p>
+    </section>
   </main>
 
+  <!-- MONEY -->
+  <main class="page" id="page-money" hidden>
+    <h1 class="greeting">Money</h1>
+    <p class="subtitle">A simple, calm look at your money.</p>
+    <section class="card c-peach">
+      <h2>Coming soon 💛</h2>
+      <p class="empty" style="color:var(--on)">Income and spending notes will live here.</p>
+    </section>
+  </main>
+
+  <!-- MYSELF (diisi habits.js dan backup.js) -->
   <main class="page" id="page-myself" hidden>
     <h1 class="greeting">Myself</h1>
-    <p class="subtitle">Kebiasaan, mood, dan refleksi akan ada di sini.</p>
+    <p class="subtitle">Small habits, no pressure.</p>
   </main>
 
-  <button class="fab" id="fab" aria-label="Tambah tugas">+</button>
+  <button class="fab" id="fab" aria-label="Tambah tugas" hidden>+</button>
 
   <div class="overlay" id="overlay" hidden>
     <div class="sheet">
-      <h2>Tugas baru</h2>
-      <label>Nama tugas</label>
-      <input id="f-name" class="capture" type="text" placeholder="Contoh: Belajar matematika">
-      <label>Prioritas</label>
-      <div class="chips left" id="prio">
-        <button class="chip" data-p="high">Tinggi</button>
-        <button class="chip active" data-p="medium">Sedang</button>
-        <button class="chip" data-p="low">Rendah</button>
+      <h2>New task</h2>
+      <label>Task name</label>
+      <input id="f-name" class="capture" type="text" placeholder="e.g. Study mathematics">
+      <label>Priority</label>
+      <div class="chips" id="prio">
+        <button class="chip" data-p="high">High</button>
+        <button class="chip active" data-p="medium">Medium</button>
+        <button class="chip" data-p="low">Low</button>
       </div>
-      <label>Tanggal (boleh kosong)</label>
+      <label>Date (optional)</label>
       <input id="f-date" class="capture" type="date">
-      <label>Estimasi waktu, menit (boleh kosong)</label>
+      <label>Estimate, minutes (optional)</label>
       <input id="f-est" class="capture" type="number" inputmode="numeric" placeholder="30">
       <div class="row">
-        <button class="btn-main" id="f-save">Simpan</button>
-        <button class="btn-main btn-soft" id="f-cancel">Batal</button>
+        <button class="btn-main" id="f-save">Save</button>
+        <button class="btn-main btn-soft" id="f-cancel">Cancel</button>
       </div>
     </div>
   </div>
@@ -148,13 +222,13 @@
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
       Plan
     </button>
-    <button data-page="memory">
-      <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
-      Memory
-    </button>
     <button data-page="goals">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
       Goals
+    </button>
+    <button data-page="money">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>
+      Money
     </button>
     <button data-page="myself">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
@@ -166,8 +240,9 @@
   <script src="notes.js"></script>
   <script src="backup.js"></script>
   <script src="habits.js"></script>
-  <script src="home.js"></script>
   <script>
+    var v = document.getElementById("ver");
+    if (v) v.textContent = "Bloom v13 ✓";
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js");
