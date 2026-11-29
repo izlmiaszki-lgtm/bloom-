@@ -1,5 +1,22 @@
-/* Bloom Memory: jurnal foto (Monthly / Yearly) + Notes lama.
+/* Bloom Memory v2: jurnal foto (Monthly / Yearly) + Notes lama.
    Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis). */
+(function () {
+  var my = document.getElementById("page-myself");
+  if (!my || document.getElementById("mm-entry")) return;
+  var c = document.createElement("section");
+  c.className = "card c-pink"; c.id = "mm-entry";
+  var h = document.createElement("h2"); h.textContent = "Memory 📸";
+  var p = document.createElement("p"); p.id = "mm-entry-note"; p.className = "empty";
+  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v2)";
+  var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
+  b.addEventListener("click", function () {
+    if (typeof showPage === "function") showPage("memory");
+    if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+  });
+  c.appendChild(h); c.appendChild(p); c.appendChild(b); my.appendChild(c);
+})();
+
+try {
 (function () {
   var KEY = "bloom_memories";
   var page = document.getElementById("page-memory");
@@ -363,6 +380,10 @@
   // Dari Home, "Latest note" harus tetap membuka Notes
   var hn = document.getElementById("hm-note");
   if (hn) hn.addEventListener("click", function () { setTab("notes"); });
-
+  window.bloomMemoryTab = setTab;
   setTab("month");
 })();
+} catch (err) {
+  var ep = document.getElementById("mm-entry-note");
+  if (ep) { ep.textContent = "Memory error: " + (err && err.message ? err.message : err); ep.style.fontWeight = "800"; }
+}
