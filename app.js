@@ -50,6 +50,9 @@ function getTasks() {
     if (!x.cat) { x.cat = "other"; changed = true; }
     if (x.date === undefined) { x.date = ""; changed = true; }
     if (x.est === undefined) { x.est = 0; changed = true; }
+    if (x.time === undefined) { x.time = ""; changed = true; }
+    if (!x.repeat) { x.repeat = "none"; changed = true; }
+    if (!Array.isArray(x.days)) { x.days = []; changed = true; }
   });
   if (changed) save("bloom_tasks", t);
   return t;
@@ -104,37 +107,75 @@ function taskNameEl(t) {
   return tx;
 }
 
-function sortTasks(list) { return list.slice(); }
+// Tugas berulang: repeat = "none" | "daily" | "weekly" (days = 0..6, 0 = Minggu). Selesai per tanggal ada di doneDates.
+var WD3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function isRep(t) { return t.repeat === "daily" || t.repeat === "weekly"; }
+function occursOn(t, ds) {
+  if (!isRep(t)) return t.date === ds;
+  if (t.date && ds < t.date) return false;
+  if (t.repeat === "daily") return true;
+  return (t.days || []).indexOf(parseYmd(ds).getDay()) !== -1;
+}
+function isDone(t, ds) {
+  return isRep(t) ? !!(t.doneDates && t.doneDates[ds || todayStr]) : !!t.done;
+}
+function repLabel(t) {
+  if (t.repeat === "daily") return "Every day";
+  if (t.repeat === "weekly" && t.days && t.days.length) {
+    return t.days.slice().sort(function (a, b) { return (a + 6) % 7 - (b + 6) % 7; }).map(function (d) { return WD3[d]; }).join(", ");
+  }
+  return "";
+}
+function sortTasks(list) {
+  return list.slice().sort(function (a, b) {
+    if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+    return a.time ? -1 : b.time ? 1 : 0;
+  });
+}
 function dateLabel(s) {
   if (!s) return "";
   if (s === todayStr) return "Today";
   var p = s.split("-");
   return parseInt(p[2], 10) + " " + MONTHS[parseInt(p[1], 10) - 1].slice(0, 3);
 }
-function toggleTask(id) {
+function toggleTask(id, ds) {
+  ds = ds || todayStr;
   var all = getTasks();
   all.forEach(function (x) {
-    if (x.id === id) { x.done = !x.done; x.doneDate = x.done ? todayStr : ""; }
+    if (x.id !== id) return;
+    if (isRep(x)) {
+      x.doneDates = x.doneDates || {};
+      if (x.doneDates[ds]) delete x.doneDates[ds]; else x.doneDates[ds] = true;
+    } else { x.done = !x.done; x.doneDate = x.done ? todayStr : ""; }
   });
   setTasks(all);
   renderAll();
 }
 function deleteTask(id) {
+  var cur = getTasks().filter(function (x) { return x.id === id; })[0];
+  if (cur && isRep(cur) && !confirm("Delete this repeating task for every day?")) return;
   setTasks(getTasks().filter(function (x) { return x.id !== id; }));
   renderAll();
 }
 
-function taskRow(t, full) {
+function taskRow(t, full, ds) {
+  ds = ds || todayStr;
+  var dn = isDone(t, ds);
   var row = document.createElement("div");
-  row.className = "tk" + (t.done ? " done" : "");
+  row.className = "tk" + (dn ? " done" : "");
   var cb = document.createElement("button");
   cb.className = "cb";
-  cb.textContent = t.done ? "✓" : "";
+  cb.textContent = dn ? "✓" : "";
   cb.setAttribute("aria-label", "Tandai selesai");
-  cb.addEventListener("click", function () { toggleTask(t.id); });
+  cb.addEventListener("click", function () { toggleTask(t.id, ds); });
   var lb = document.createElement("div");
   lb.className = "lb";
   lb.appendChild(taskNameEl(t));
+  if (!full && t.time) {
+    var tm = document.createElement("span");
+    tm.className = "small"; tm.textContent = " " + t.time;
+    lb.appendChild(tm);
+  }
   if (full) {
     var meta = document.createElement("div");
     meta.className = "meta";
@@ -143,7 +184,9 @@ function taskRow(t, full) {
     dot.className = "dot";
     dot.style.background = cat.color;
     var info = [cat.name];
-    if (t.date) info.push(dateLabel(t.date));
+    if (t.time) info.push(t.time);
+    if (isRep(t)) info.push(repLabel(t));
+    else if (t.date) info.push(dateLabel(t.date));
     if (t.est) info.push(t.est + " min");
     var mt = document.createElement("span");
     mt.textContent = info.join(" · ");
@@ -159,18 +202,28 @@ function taskRow(t, full) {
     x.textContent = "✕";
     x.setAttribute("aria-label", "Hapus");
     x.addEventListener("click", function () { deleteTask(t.id); });
+    var ed = document.createElement("button");
+    ed.className = "x";
+    ed.textContent = "✎";
+    ed.setAttribute("aria-label", "Edit");
+    ed.addEventListener("click", function () { openEdit(t); });
+    lb.addEventListener("click", function () { openEdit(t); });
+    row.appendChild(ed);
     row.appendChild(x);
   }
   return row;
 }
 
 function todayLists() {
-  var tasks = getTasks();
-  return {
-    open: sortTasks(tasks.filter(function (t) { return !t.done && (!t.date || t.date <= todayStr); })),
-    done: tasks.filter(function (t) { return t.done && t.doneDate === todayStr; }),
-    all: tasks
-  };
+  var tasks = getTasks(), open = [], done = [];
+  tasks.forEach(function (t) {
+    if (isRep(t)) {
+      if (occursOn(t, todayStr)) (isDone(t, todayStr) ? done : open).push(t);
+    } else if (t.done) {
+      if (t.doneDate === todayStr) done.push(t);
+    } else if (!t.date || t.date <= todayStr) open.push(t);
+  });
+  return { open: sortTasks(open), done: done, all: tasks };
 }
 
 // ===== Lipat tugas selesai =====
@@ -223,6 +276,7 @@ function renderHome() {
   nt.textContent = "";
   if (next) {
     nt.appendChild(taskNameEl(next));
+    if (next.time) nt.appendChild(document.createTextNode(" · " + next.time));
     if (next.est) nt.appendChild(document.createTextNode(" · " + next.est + " min"));
   } else {
     nt.textContent = "All clear for now";
@@ -279,7 +333,10 @@ function renderCalendar() {
   var total = new Date(y, m + 1, 0).getDate();
   var tasks = getTasks();
   var has = {};
-  tasks.forEach(function (t) { if (t.date && !t.done) has[t.date] = true; });
+  for (var k = 1; k <= total; k++) {
+    var dk = y + "-" + pad(m + 1) + "-" + pad(k);
+    has[dk] = tasks.some(function (t) { return occursOn(t, dk) && !isDone(t, dk); });
+  }
 
   var html = "";
   for (var i = 0; i < offset; i++) html += '<div class="cell"></div>';
@@ -299,10 +356,10 @@ function renderCalendar() {
 
   var sd = parseYmd(selDate);
   $("#day-title").textContent = DAYS[sd.getDay()] + ", " + sd.getDate() + " " + MONTHS[sd.getMonth()];
-  var dayTasks = sortTasks(tasks.filter(function (t) { return t.date === selDate; }));
+  var dayTasks = sortTasks(tasks.filter(function (t) { return occursOn(t, selDate); }));
   var dl = $("#day-list");
   dl.innerHTML = "";
-  dayTasks.forEach(function (t) { dl.appendChild(taskRow(t, true)); });
+  dayTasks.forEach(function (t) { dl.appendChild(taskRow(t, true, selDate)); });
   $("#day-empty").textContent = "Nothing on this day. Tap + to add.";
   $("#day-empty").hidden = dayTasks.length > 0;
 }
@@ -327,20 +384,74 @@ $("#cal-next").addEventListener("click", function () {
   renderCalendar();
 });
 
-// ===== Form tugas baru =====
+// ===== Form tugas (baru / edit): jam, tanggal, ulang =====
 var chosenCat = "other";
+var editingId = null, chosenRep = "none", chosenDays = [];
+var DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+var REP_OPTS = [["none", "No repeat"], ["daily", "Every day"], ["weekly", "Certain days"]];
+
+// kolom tambahan disisipkan lewat JS supaya index.html tidak perlu diubah
+(function buildExtra() {
+  var row = $("#overlay .row"), box = row.parentNode;
+  function lab(t) { var l = document.createElement("label"); l.id = "f-lab-" + t.toLowerCase().replace(/\W+/g, ""); l.textContent = t; return l; }
+  var time = document.createElement("input");
+  time.id = "f-time"; time.type = "time"; time.className = "capture";
+  var rep = document.createElement("div"); rep.className = "chips"; rep.id = "f-rep";
+  REP_OPTS.forEach(function (o) {
+    var c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.dataset.r = o[0]; c.textContent = o[1];
+    c.addEventListener("click", function () { chosenRep = o[0]; renderRepeat(); });
+    rep.appendChild(c);
+  });
+  var days = document.createElement("div"); days.className = "chips"; days.id = "f-days";
+  DAY_ORDER.forEach(function (d) {
+    var c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.dataset.d = d; c.textContent = WD3[d];
+    c.addEventListener("click", function () {
+      var i = chosenDays.indexOf(d);
+      if (i === -1) chosenDays.push(d); else chosenDays.splice(i, 1);
+      renderRepeat();
+    });
+    days.appendChild(c);
+  });
+  [lab("Time (optional)"), time, lab("Repeat"), rep, days].forEach(function (n) { box.insertBefore(n, row); });
+})();
+function renderRepeat() {
+  document.querySelectorAll("#f-rep .chip").forEach(function (c) { c.classList.toggle("active", c.dataset.r === chosenRep); });
+  $("#f-days").hidden = chosenRep !== "weekly";
+  document.querySelectorAll("#f-days .chip").forEach(function (c) { c.classList.toggle("active", chosenDays.indexOf(+c.dataset.d) !== -1); });
+  var dl = $("#f-date").previousElementSibling;
+  if (dl) dl.textContent = chosenRep === "none" ? "Date (optional)" : "Starts on (optional)";
+}
+function showSheet(title) {
+  $("#overlay h2").textContent = title;
+  $("#f-save").textContent = editingId ? "Save changes" : "Save";
+  if (typeof renderCatChips === "function") renderCatChips();
+  renderRepeat();
+  $("#overlay").hidden = false;
+  $("#f-name").focus();
+}
 function openSheet() {
+  editingId = null;
   $("#f-name").value = "";
   var def = todayStr;
   if (currentPage === "plan" && currentView === "calendar") def = selDate;
   $("#f-date").value = def;
   $("#f-est").value = "";
-  chosenCat = "other";
-  if (typeof renderCatChips === "function") renderCatChips();
-  $("#overlay").hidden = false;
-  $("#f-name").focus();
+  $("#f-time").value = "";
+  chosenCat = "other"; chosenRep = "none"; chosenDays = [];
+  showSheet("New task");
 }
-function closeSheet() { $("#overlay").hidden = true; }
+function openEdit(t) {
+  editingId = t.id;
+  $("#f-name").value = t.text;
+  $("#f-date").value = t.date || "";
+  $("#f-est").value = t.est || "";
+  $("#f-time").value = t.time || "";
+  chosenCat = t.cat || "other"; chosenRep = t.repeat || "none"; chosenDays = (t.days || []).slice();
+  showSheet("Edit task");
+}
+function closeSheet() { $("#overlay").hidden = true; editingId = null; }
 $("#hm-add").addEventListener("click", openSheet);
 $("#pl-add").addEventListener("click", openSheet);
 $("#fab").addEventListener("click", openSheet);
@@ -349,11 +460,23 @@ $("#overlay").addEventListener("click", function (e) { if (e.target === this) cl
 $("#f-save").addEventListener("click", function () {
   var name = $("#f-name").value.trim();
   if (name === "") { $("#f-name").focus(); return; }
+  var days = chosenRep === "weekly" ? chosenDays.slice() : [];
+  if (chosenRep === "weekly" && !days.length) days = [parseYmd($("#f-date").value || todayStr).getDay()];
+  var data = {
+    text: name, cat: chosenCat, date: $("#f-date").value, est: parseInt($("#f-est").value, 10) || 0,
+    time: $("#f-time").value || "", repeat: chosenRep, days: days
+  };
   var tasks = getTasks();
-  tasks.push({
-    id: Date.now(), text: name, done: false, cat: chosenCat,
-    date: $("#f-date").value, est: parseInt($("#f-est").value, 10) || 0
-  });
+  if (editingId) {
+    tasks.forEach(function (x) {
+      if (x.id !== editingId) return;
+      for (var k in data) x[k] = data[k];
+      if (isRep(x)) { x.done = false; x.doneDate = ""; } else { delete x.doneDates; }
+    });
+  } else {
+    data.id = Date.now(); data.done = false;
+    tasks.push(data);
+  }
   setTasks(tasks);
   closeSheet();
   renderAll();
