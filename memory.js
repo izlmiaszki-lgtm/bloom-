@@ -1,4 +1,4 @@
-/* Bloom Memory v4: jurnal foto (Monthly / Yearly) + Notes lama.
+/* Bloom Memory v5: jurnal foto (Monthly / Yearly) + Notes lama.
    Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis).
    v4: saat tanggal diketuk, kenangan tampil sebagai buku scrapbook (spread 2 halaman). */
 (function () {
@@ -8,7 +8,7 @@
   c.className = "card c-pink"; c.id = "mm-entry";
   var h = document.createElement("h2"); h.textContent = "Memory 📸";
   var p = document.createElement("p"); p.id = "mm-entry-note"; p.className = "empty";
-  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v4)";
+  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v5)";
   var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
   b.addEventListener("click", function () {
     if (typeof showPage === "function") showPage("memory");
@@ -145,37 +145,61 @@ try {
     .sheet.mm-vs { background: #3f4569 !important; color: #fff; }
     .mm-vs .linkbtn { color: #fff; }
     .mm-vs .mm-snap { padding: 8px 0 14px; }
-    .mm-vs .mm-slide { padding: 0 4px; box-sizing: border-box; }
-    .mm-book { display: flex; border: 2.5px solid var(--ink); border-radius: 10px; background: #fffef9;
-      box-shadow: 3px 0 0 #e8895a, 0 5px 0 var(--ink), 0 14px 18px rgba(0,0,0,.35);
-      animation: mmOpen .5s ease both; }
+    .mm-vs .mm-slide { padding: 0 2px; box-sizing: border-box; }
+    .mm-book { display: flex; border: 2.5px solid var(--ink); border-radius: 10px; background: #fffef9; overflow: hidden;
+      box-shadow: 3px 0 0 #e8895a, 0 5px 0 var(--ink), 0 14px 18px rgba(0,0,0,.35); animation: mmOpen .5s ease both; }
     @keyframes mmOpen { from { transform: perspective(700px) rotateY(-40deg) scale(.85); opacity: 0; }
       to { transform: none; opacity: 1; } }
-    .mm-pg { position: relative; width: 50%; aspect-ratio: 1 / 1.4; overflow: hidden; background-color: #fffef9;
-      background-size: auto, 12px 12px, 12px 12px; }
-    .mm-pg.l { border-radius: 8px 0 0 8px;
-      background-image: linear-gradient(to left, rgba(59,42,69,.16), transparent 14%),
-        linear-gradient(rgba(120,200,170,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,170,.3) 1px, transparent 1px); }
-    .mm-pg.r { border-radius: 0 8px 8px 0;
-      background-image: linear-gradient(to right, rgba(59,42,69,.16), transparent 14%),
-        linear-gradient(rgba(120,200,170,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,170,.3) 1px, transparent 1px); }
-    .mm-pg.l::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1.5px; background: rgba(59,42,69,.35); }
+    .mm-pg { position: relative; width: 50%; aspect-ratio: 1 / 1.45; overflow: hidden; background-color: #fff; }
+    .mm-pg.l { border-radius: 8px 0 0 8px; }
+    .mm-pg.r { border-radius: 0 8px 8px 0; }
+    .mm-pg::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16%; pointer-events: none; z-index: 40; }
+    .mm-pg.l::after { right: 0; background: linear-gradient(to left, rgba(59,42,69,.28), transparent); }
+    .mm-pg.r::after { left: 0; background: linear-gradient(to right, rgba(59,42,69,.28), transparent); }
+    .mm-t0 { background-image: linear-gradient(rgba(226,60,70,.5) 50%, transparent 50%), linear-gradient(90deg, rgba(226,60,70,.5) 50%, transparent 50%); background-size: 24px 24px; }
+    .mm-t1 { background-image: linear-gradient(rgba(60,85,160,.5) 50%, transparent 50%), linear-gradient(90deg, rgba(60,85,160,.5) 50%, transparent 50%); background-size: 24px 24px; }
+    .mm-t2 { background-color: #fffef9; background-image: linear-gradient(rgba(120,200,170,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,170,.45) 1px, transparent 1px); background-size: 12px 12px; }
+    .mm-t3 { background-color: #fff3f8; background-image: radial-gradient(#f2a0c4 2px, transparent 2.6px); background-size: 16px 16px; }
+    .mm-t4 { background-color: #f7f2ff; background-image: linear-gradient(rgba(170,140,220,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(170,140,220,.4) 1px, transparent 1px); background-size: 14px 14px; }
+
     .mm-fr { position: absolute; margin: 0; min-height: 0; border: 0; font: inherit; cursor: pointer; }
-    .mm-fp { background-size: cover; background-position: center; pointer-events: none; }
-    .mm-fr.pink { padding: 10px 3px 3px; background: #efc9f4; border: 1.5px solid #c58bd8; border-radius: 4px; box-shadow: 0 2px 0 rgba(59,42,69,.25); }
-    .mm-fr.pink::before { content: ""; position: absolute; top: 3px; left: 5px; width: 20px; height: 4px;
-      background: radial-gradient(circle, #b66fcb 1.6px, transparent 2px) 0 0 / 6px 4px; }
-    .mm-fr.pol { padding: 3px 3px 12px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); }
-    .mm-fr.plain { padding: 2px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); }
-    .mm-fr.pol::after, .mm-fr.plain::after { content: ""; position: absolute; top: -5px; left: 35%; width: 30%; height: 10px;
-      background: rgba(255,190,150,.85); transform: rotate(-4deg); }
-    .mm-zone { position: absolute; left: 5%; right: 5%; top: 3%; height: 54%; }
-    .mm-tx { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; padding: 6px 10px 8px; overflow-y: auto; color: #3b2a45; }
-    .mm-tx.full { top: 0; height: auto; padding-top: 16px; }
-    .mm-tag { display: inline-block; padding: 1px 6px; margin-bottom: 3px; font-size: .55rem; font-weight: 800;
+    .mm-fp { position: relative; overflow: hidden; pointer-events: none; }
+    .mm-fi { position: absolute; inset: 0; background-size: cover; background-position: center; pointer-events: none; }
+    .mm-fr.pink { padding: 11px 4px 4px; background: #efc9f4; border: 1.5px solid #b57ccb; border-radius: 4px; box-shadow: 0 3px 0 rgba(59,42,69,.3); }
+    .mm-fr.pink::before { content: ""; position: absolute; top: 3px; left: 5px; width: 24px; height: 5px;
+      background: radial-gradient(circle, #a95fc0 1.7px, transparent 2.1px) 0 0 / 8px 5px; }
+    .mm-fr.pol { padding: 4px 4px 16px; background: #fff; box-shadow: 0 3px 7px rgba(0,0,0,.35); }
+    .mm-fr.cut { padding: 4px; background: #fff; border-radius: 16px; box-shadow: 0 3px 7px rgba(0,0,0,.35); }
+    .mm-fr.cut .mm-fp { border-radius: 12px; }
+    .mm-fr.film { padding: 4px 10px; background: #2a1d17; border-radius: 3px; box-shadow: 0 3px 7px rgba(0,0,0,.4); }
+    .mm-fr.film::before, .mm-fr.film::after { content: ""; position: absolute; top: 3px; bottom: 3px; width: 5px; border-radius: 1px;
+      background: repeating-linear-gradient(to bottom, #f3e9dc 0 4px, transparent 4px 9px); }
+    .mm-fr.film::before { left: 2.5px; } .mm-fr.film::after { right: 2.5px; }
+    .mm-fr.booth { padding: 13px 3px 3px; background: #ececec; border: 1.5px solid #a8a8a8; border-radius: 6px; box-shadow: 0 3px 7px rgba(0,0,0,.35); }
+    .mm-fr.booth::before { content: ""; position: absolute; top: 4px; left: 6px; width: 26px; height: 6px;
+      background: radial-gradient(circle, #ff5f57 2.3px, transparent 2.7px) 0 0 / 9px 6px; }
+    .mm-fr.oval { padding: 4px; background: linear-gradient(135deg, #f3f3f3, #b9b9c4); border-radius: 50%; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+    .mm-fr.oval .mm-fp { border-radius: 50%; }
+
+    .mm-tp { position: absolute; width: 46px; height: 15px; opacity: .88; z-index: 11; pointer-events: none; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+    .mm-tp.a { background: repeating-linear-gradient(45deg, #f7b6cf 0 5px, #fde3ee 5px 10px); }
+    .mm-tp.b { background: repeating-linear-gradient(45deg, #a8dccb 0 5px, #e1f5ee 5px 10px); }
+    .mm-tp.c { background: repeating-linear-gradient(45deg, #ffd98a 0 5px, #fff0c9 5px 10px); }
+    .mm-tp.d { background: repeating-linear-gradient(90deg, #9dc3ee 0 4px, #d8e8fa 4px 8px); }
+    .mm-pill { position: absolute; z-index: 13; padding: 2px 8px; background: #111; color: #fff; border-radius: 9px;
+      font-size: .62rem; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+    .mm-script { position: absolute; z-index: 13; color: #fff; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1;
+      text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink), 0 3px 0 rgba(0,0,0,.25); }
+    .mm-note { position: absolute; left: 4%; right: 4%; top: 66%; bottom: 3%; z-index: 14; padding: 12px 9px 6px; color: #3b2a45;
+      background: repeating-linear-gradient(#fffdf3 0 15px, #cfe3f5 15px 16px); border: 1.5px solid rgba(59,42,69,.55);
+      box-shadow: 0 4px 8px rgba(0,0,0,.35); transform: rotate(-1deg); }
+    .mm-note::before { content: ""; position: absolute; top: -7px; left: 35%; width: 30%; height: 12px; opacity: .9; transform: rotate(2deg);
+      background: repeating-linear-gradient(45deg, #f7b6cf 0 5px, #fde3ee 5px 10px); }
+    .mm-nt { height: 100%; overflow-y: auto; }
+    .mm-tag { display: inline-block; padding: 0 6px; margin-bottom: 1px; font-size: .55rem; font-weight: 800; line-height: 15px;
       background: rgba(255,200,160,.9); transform: rotate(-2deg); }
-    .mm-tt { margin: 2px 0 3px; font-family: "Fredoka", sans-serif; font-size: .95rem; line-height: 1.15; color: var(--primary); }
-    .mm-ds2 { margin: 0; font-size: .66rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+    .mm-tt { margin: 0; font-family: "Fredoka", sans-serif; font-size: .9rem; line-height: 16px; color: var(--primary); }
+    .mm-ds2 { margin: 0; font-size: .64rem; line-height: 16px; white-space: pre-wrap; word-break: break-word; }
   `;
   document.head.appendChild(st);
 
@@ -224,7 +248,13 @@ try {
     sparkle: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--mint)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
     pin: '<path d="M12 14v8" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="9" r="6" fill="var(--high)" stroke="var(--ink)" stroke-width="1.8"/>',
     bow: '<path d="M12 12L3 6.5v11L12 12zM12 12l9-5.5v11L12 12z" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12l-3 8M12 12l3 8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5"/>',
-    spark2: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--high)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>'
+    spark2: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--high)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>',
+    heart: '<path d="M12 21s-8-5.2-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.8-8 11-8 11z" fill="var(--high)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>',
+    sparkle4: '<path d="M12 1c.6 6.5 2.5 9.4 11 11-8.5 1.6-10.4 4.5-11 11-.6-6.5-2.5-9.4-11-11 8.5-1.6 10.4-4.5 11-11z" fill="#fff" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>',
+    cherry: '<path d="M7 15c1-6 4-10 9-12M17 16c-.5-6-1-9-1-13" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="17" r="4.2" fill="var(--high)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="17" cy="18" r="4.2" fill="var(--high)" stroke="var(--ink)" stroke-width="1.5"/>',
+    squiggle: '<path d="M2 12c2-6 4-6 5 0s3 6 5 0 3-6 5 0 3 6 5 0" fill="none" stroke="var(--ink)" stroke-width="4.4" stroke-linecap="round"/><path d="M2 12c2-6 4-6 5 0s3 6 5 0 3-6 5 0 3 6 5 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+    arrow: '<path d="M3 18c6-1 11-5 15-12M18 6l-5 1M18 6l1 5" fill="none" stroke="var(--ink)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18c6-1 11-5 15-12M18 6l-5 1M18 6l1 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    clip: '<path d="M9 7v9a3 3 0 006 0V6a5 5 0 00-10 0v11a7 7 0 0014 0V8" fill="none" stroke="#8b92a8" stroke-width="1.9" stroke-linecap="round"/>'
   };
   var KINDS = ["star", "flower", "sparkle", "pin"];
   var SPOS = ["top:-6px;right:0", "bottom:-2px;left:-4px", "top:26%;right:-6px", "bottom:8%;right:-4px"];
@@ -353,52 +383,84 @@ try {
     s.appendChild(cl); Z.o.hidden = false;
   }
 
-  // ----- Buku scrapbook: halaman kiri = kolase foto, halaman kanan = foto sisa + cerita -----
-  // slot: [left %, top %, width %, rotasi, rasio foto]
+  // ----- Buku scrapbook v5: halaman penuh, foto bertumpuk, stiker, tape, label -----
+  // slot: [left %, top %, lebar %, rotasi, rasio lebar/tinggi]
   var BSL = {
-    1: [[9, 12, 82, -2, 0.8]],
-    2: [[5, 4, 66, -3, 1], [33, 44, 62, 3, 1]],
-    3: [[4, 3, 56, -3, 1], [42, 26, 54, 3, 1], [6, 56, 50, 2, 1]],
-    4: [[2, 2, 56, -3, 1], [44, 15, 52, 3, 1], [3, 50, 48, 2, 1], [50, 58, 46, -2, 1]]
+    1: [[4, 3, 92, -1.5, 0.8]],
+    2: [[3, 2, 72, -3, 0.95], [26, 46, 70, 3, 0.95]],
+    3: [[2, 2, 62, -3, 1], [40, 26, 58, 3, 1], [5, 54, 56, 2, 1]],
+    4: [[2, 2, 58, -3, 1], [42, 16, 56, 3, 1], [3, 44, 54, 2, 1], [44, 60, 54, -2, 1]]
   };
   var RSL = {
-    1: [[14, 2, 70, 2, 1.1]],
-    2: [[2, 2, 52, -3, 1], [44, 10, 52, 3, 1]],
-    3: [[1, 1, 44, -3, 1.2], [52, 4, 44, 3, 1.2], [26, 42, 46, 2, 1.2]],
-    4: [[0, 2, 44, -3, 1.2], [52, 0, 44, 3, 1.2], [6, 42, 40, 2, 1.2], [54, 40, 40, -2, 1.2]]
+    1: [[5, 2, 90, 2, 1]],
+    2: [[3, 2, 66, -3, 1], [32, 26, 64, 3, 1]],
+    3: [[2, 2, 58, -3, 1], [42, 6, 56, 3, 1], [18, 30, 58, 2, 1]],
+    4: [[2, 2, 52, -3, 1], [46, 4, 52, 3, 1], [3, 30, 50, 2, 1], [48, 34, 50, -2, 1]]
   };
-  var FR = ["pink", "pol", "plain"];
-  var BK = ["bow", "sparkle", "star", "flower", "spark2"];
+  var FR = ["pink", "pol", "cut", "film", "booth", "oval"];
+  var DK = ["bow", "star", "heart", "sparkle4", "flower", "cherry", "sparkle", "spark2", "clip", "squiggle", "arrow", "pin"];
+  var DP = ["top:-1%;left:-2%", "top:-2%;right:-1%", "top:22%;right:-4%", "top:38%;left:-4%",
+    "top:56%;right:-3%", "top:60%;left:-3%", "top:10%;left:40%", "top:44%;left:42%"];
+  var CAPS = ["memories ♡", "cutiepies!", "soulmates!", "iloveyou!", "live, laugh, love :)", "oops", "best day ever", "our little life"];
 
-  function collage(zone, photos, slots, seed) {
+  function rnd(seed) {
+    var s = (seed * 9301 + 49297) % 233280 || 1;
+    return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  }
+
+  function collage(page, photos, slots, seed, vary) {
     photos.forEach(function (p, i) {
-      var sl = slots[i], f = el("button", "mm-fr " + FR[(seed + i) % 3]), pi = el("div", "mm-fp");
+      var sl = slots[i], f = el("button", "mm-fr " + FR[(seed + i) % FR.length]), pi = el("div", "mm-fp"), inn = el("div", "mm-fi");
       f.style.cssText = "left:" + sl[0] + "%;top:" + sl[1] + "%;width:" + sl[2] + "%;transform:rotate(" + sl[3] + "deg);z-index:" + (i + 1);
       pi.style.aspectRatio = String(sl[4]);
-      bg(pi, p); f.appendChild(pi);
+      bg(inn, p);
+      if (vary) {
+        inn.style.transform = "scale(" + (1 + i * 0.45) + ")";
+        inn.style.transformOrigin = ["50% 50%", "25% 30%", "75% 70%"][i % 3];
+      }
+      pi.appendChild(inn); f.appendChild(pi);
       f.setAttribute("aria-label", "Zoom photo");
       f.addEventListener("click", function () { zoom(p); });
-      zone.appendChild(f);
+      page.appendChild(f);
     });
   }
 
-  function bookEl(m) {
-    var ph = m.photos, n = ph.length, a = Math.ceil(n / 2), r = n - a, seed = m.id % 7;
-    var bk = el("div", "mm-book"), L = el("div", "mm-pg l"), R = el("div", "mm-pg r");
-    collage(L, ph.slice(0, a), BSL[a], seed);
-    L.appendChild(sticker(BK[seed % 5], "top:1%;right:2%", 12, 28));
-    L.appendChild(sticker(BK[(seed + 1) % 5], "bottom:2%;left:4%", -10, 20));
-    if (r) {
-      var zone = el("div", "mm-zone");
-      collage(zone, ph.slice(a), RSL[r], seed + a);
-      R.appendChild(zone);
+  function decorate(pg, seed, count) {
+    var r = rnd(seed + 11), i;
+    for (i = 0; i < count; i++) {
+      var kind = DK[Math.floor(r() * DK.length)], pos = DP[(i + Math.floor(r() * 3)) % DP.length], sz = 22 + Math.floor(r() * 20);
+      if (kind === "squiggle" || kind === "arrow") sz += 14;
+      pg.appendChild(sticker(kind, pos, Math.floor(r() * 50) - 25, sz));
     }
-    var tx = el("div", "mm-tx" + (r ? "" : " full"));
-    tx.appendChild(el("span", "mm-tag", longDate(m.date)));
-    tx.appendChild(el("h3", "mm-tt", m.title || "Untitled"));
-    if (m.desc) tx.appendChild(el("p", "mm-ds2", m.desc));
-    R.appendChild(tx);
-    R.appendChild(sticker(BK[(seed + 2) % 5], "bottom:1%;right:3%", 10, 22));
+    var tp = ["a", "b", "c", "d"];
+    for (i = 0; i < 3; i++) {
+      var t = el("span", "mm-tp " + tp[Math.floor(r() * 4)]);
+      t.style.cssText = "top:" + (6 + Math.floor(r() * 80)) + "%;left:" + Math.floor(r() * 70) + "%;transform:rotate(" + (Math.floor(r() * 80) - 40) + "deg)";
+      pg.appendChild(t);
+    }
+  }
+
+  function bookEl(m) {
+    var ph = m.photos, n = ph.length, a = Math.ceil(n / 2), r = n - a, seed = m.id % 9973;
+    var bk = el("div", "mm-book");
+    var L = el("div", "mm-pg l mm-t" + (seed % 5)), R = el("div", "mm-pg r mm-t" + ((seed + 2) % 5));
+    collage(L, ph.slice(0, a), BSL[a], seed);
+    if (r) collage(R, ph.slice(a), RSL[r], seed + a + 3);
+    else collage(R, [ph[0], ph[0], ph[0]], RSL[3], seed + 3, true);
+    decorate(L, seed, 6); decorate(R, seed + 5, 6);
+
+    var p1 = el("span", "mm-pill", CAPS[seed % CAPS.length]);
+    p1.style.cssText = "top:" + (40 + seed % 20) + "%;left:6%;transform:rotate(-4deg)"; L.appendChild(p1);
+    var p2 = el("span", "mm-pill", CAPS[(seed + 3) % CAPS.length]);
+    p2.style.cssText = "top:58%;right:5%;transform:rotate(3deg)"; R.appendChild(p2);
+    var dd = el("span", "mm-script", m.date.slice(8, 10) + "/" + m.date.slice(5, 7));
+    dd.style.cssText = "bottom:5%;right:8%;transform:rotate(-6deg)"; L.appendChild(dd);
+
+    var note = el("div", "mm-note"), nt = el("div", "mm-nt");
+    nt.appendChild(el("span", "mm-tag", longDate(m.date)));
+    nt.appendChild(el("h3", "mm-tt", m.title || "Untitled"));
+    if (m.desc) nt.appendChild(el("p", "mm-ds2", m.desc));
+    note.appendChild(nt); R.appendChild(note);
     bk.appendChild(L); bk.appendChild(R);
     return bk;
   }
