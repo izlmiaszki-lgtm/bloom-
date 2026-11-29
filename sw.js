@@ -1,7 +1,12 @@
-const CACHE = "bloom-v13";
-const FILES = ["./", "index.html", "style.css", "app.js", "notes.js", "backup.js", "habits.js", "manifest.json"];
+const CACHE = "bloom-v15";
+const FILES = ["./", "index.html", "style.css", "app.js", "notes.js", "backup.js", "habits.js", "goals.js", "mascot.js", "manifest.json"];
+
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () {}); }));
+    })
+  );
   self.skipWaiting();
 });
 
