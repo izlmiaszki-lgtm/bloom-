@@ -46,15 +46,28 @@
     .mm-more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       background: rgba(59,42,69,.6); color: #fff; font-weight: 800; font-size: .7rem; }
     .mm-year { font-family: "Fredoka", sans-serif; font-size: 1.6rem; font-weight: 700; }
-    .mm-mhd { display: flex; align-items: center; justify-content: space-between; }
-    .mm-mt { display: inline-block; border: 2.5px solid var(--ink); border-radius: 999px; padding: 1px 12px;
-      font-family: "Fredoka", sans-serif; font-weight: 700; font-size: .95rem; color: var(--on); box-shadow: 0 2px 0 var(--ink); }
-    .mm-col { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 2px; padding: 10px 0 4px; }
-    .mm-tile { flex: none; aspect-ratio: 1; padding: 0; margin: 0 3px; border: 2.5px solid var(--ink); border-radius: 6px;
-      background-size: cover; background-position: center; box-shadow: inset 0 0 0 3px var(--surface), 0 3px 0 var(--ink); }
-    .mm-tile.more { background: var(--light-sage); color: var(--primary); font-family: "Fredoka", sans-serif; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
-    .mm-empty { display: block; width: 100%; margin-top: 8px; padding: 16px; text-align: center; background: none;
-      border: 2px dashed var(--text-2); border-radius: 12px; color: var(--text-2); font-family: inherit; font-size: .85rem; }
+    .mm-poster { position: relative; overflow: hidden; }
+    .mm-poster::before, .mm-poster::after { content: ""; position: absolute; width: 96px; height: 96px; pointer-events: none; opacity: .4;
+      background: radial-gradient(var(--primary) 1.3px, transparent 1.5px) 0 0 / 9px 9px; }
+    .mm-poster::before { top: -8px; left: -8px; -webkit-mask: radial-gradient(circle at 25% 25%, #000, transparent 70%); mask: radial-gradient(circle at 25% 25%, #000, transparent 70%); }
+    .mm-poster::after { bottom: -8px; right: -8px; -webkit-mask: radial-gradient(circle at 75% 75%, #000, transparent 70%); mask: radial-gradient(circle at 75% 75%, #000, transparent 70%); }
+    .mm-mtitle { display: flex; align-items: center; gap: 6px; font-family: "Fredoka", sans-serif; font-size: 1.35rem; color: var(--primary); }
+    .mm-mtitle svg { display: block; }
+    .mm-ft { display: flex; justify-content: space-between; margin-top: 10px; color: var(--text-2); font-size: .8rem; font-weight: 800; }
+    .mm-year { font-family: "Fredoka", sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--primary); line-height: 1; }
+    .mm-cnt { text-align: center; margin: -2px 0 10px; }
+    .mm-yg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+    .mm-mb { position: relative; }
+    .mm-mn { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.1rem; line-height: 1.1; margin-bottom: 2px; }
+    .mm-mn.now { color: var(--high); }
+    .mm-bx { position: relative; aspect-ratio: 2 / 3; }
+    .mm-pol { position: absolute; padding: 3px 3px 9px; background: var(--surface); border: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 2px 0 var(--ink); }
+    .mm-pi { aspect-ratio: 1; background-size: cover; background-position: center; border-radius: 2px; pointer-events: none; }
+    .mm-gh { position: absolute; left: 16%; top: 20%; width: 68%; aspect-ratio: 1 / 1.15; background: none; border: 2px dashed var(--text-2);
+      border-radius: 6px; color: var(--text-2); font-family: "Fredoka", sans-serif; font-size: 1.3rem; transform: rotate(-3deg); }
+    .mm-st { position: absolute; z-index: 9; pointer-events: none; line-height: 0; }
+    .mm-badge { position: absolute; right: 0; bottom: -2px; z-index: 8; padding: 0 7px; border: 2px solid var(--ink); border-radius: 999px;
+      background: var(--peach); color: var(--on); font-family: "Fredoka", sans-serif; font-weight: 700; font-size: .7rem; box-shadow: 0 2px 0 var(--ink); }
     .mm-fab { position: fixed; right: 16px; bottom: 74px; z-index: 5; width: 48px; height: 48px; border-radius: 50%;
       border: 2.5px solid var(--ink); background: var(--peach); color: var(--on); font-size: 1.7rem; line-height: 1; box-shadow: 0 3px 0 var(--ink); }
     .mm-big { border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--light-sage); box-shadow: 0 3px 0 var(--ink); }
@@ -103,8 +116,24 @@
     var p = el("button", "cal-nav", "‹"), n = el("button", "cal-nav", "›");
     p.setAttribute("aria-label", "Previous"); n.setAttribute("aria-label", "Next");
     p.addEventListener("click", prev); n.addEventListener("click", next);
-    h.appendChild(p); h.appendChild(el("b", cls, title)); h.appendChild(n);
+    h.appendChild(p); h.appendChild(typeof title === "string" ? el("b", cls, title) : title); h.appendChild(n);
     return h;
+  }
+
+  // ===== Stiker kecil (warna dari variabel Bloom) =====
+  var SVG = {
+    star: '<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
+    flower: '<g fill="var(--pink)" stroke="var(--ink)" stroke-width="1.4"><circle cx="12" cy="6.5" r="4.2"/><circle cx="17.2" cy="10.3" r="4.2"/><circle cx="15.2" cy="16.4" r="4.2"/><circle cx="8.8" cy="16.4" r="4.2"/><circle cx="6.8" cy="10.3" r="4.2"/></g><circle cx="12" cy="12" r="3.2" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.4"/>',
+    sparkle: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--mint)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
+    pin: '<path d="M12 14v8" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="9" r="6" fill="var(--high)" stroke="var(--ink)" stroke-width="1.8"/>'
+  };
+  var KINDS = ["star", "flower", "sparkle", "pin"];
+  var SPOS = ["top:-6px;right:0", "bottom:-2px;left:-4px", "top:26%;right:-6px", "bottom:8%;right:-4px"];
+  function svg(kind, n) { return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" aria-hidden="true">' + SVG[kind] + "</svg>"; }
+  function sticker(kind, pos, rot, n) {
+    var s = el("span", "mm-st"); s.innerHTML = svg(kind, n);
+    s.style.cssText = pos + ";transform:rotate(" + rot + "deg)";
+    return s;
   }
 
   // ===== Monthly =====
@@ -112,8 +141,10 @@
     var y = vm.y, m = vm.m, map = {};
     sorted(getMem()).forEach(function (x) { (map[x.date] = map[x.date] || []).push(x); });
     pm.innerHTML = "";
-    var card = el("section", "card");
-    card.appendChild(head(MONTHS[m] + " " + y, "", function () { shiftM(-1); }, function () { shiftM(1); }));
+    var card = el("section", "card mm-poster");
+    var tt = el("b", "mm-mtitle");
+    tt.innerHTML = svg("star", 16) + "<span>" + MONTHS[m] + "</span>" + svg("star", 16);
+    card.appendChild(head(tt, "", function () { shiftM(-1); }, function () { shiftM(1); }));
     var wk = el("div", "cal-week");
     WD.forEach(function (d) { wk.appendChild(el("span", "", d)); });
     card.appendChild(wk);
@@ -138,6 +169,11 @@
       grid.appendChild(c);
     })(d);
     card.appendChild(grid);
+    var cm = 0, pre = y + "-" + pad(m + 1);
+    Object.keys(map).forEach(function (k) { if (k.indexOf(pre) === 0) cm += map[k].length; });
+    var ft = el("div", "mm-ft");
+    ft.appendChild(el("span", "", "[ " + y + " ]")); ft.appendChild(el("span", "", cm + (cm === 1 ? " memory" : " memories")));
+    card.appendChild(ft);
     pm.appendChild(card);
   }
   function shiftM(n) {
@@ -152,42 +188,53 @@
     var n = new Date();
     return n.getFullYear() === y && n.getMonth() === mo ? ymd(n) : y + "-" + pad(mo + 1) + "-01";
   }
+  var SLOTS = {
+    1: [[16, 20, 68]],
+    2: [[2, 6, 56], [40, 50, 56]],
+    3: [[2, 2, 54], [44, 30, 52], [8, 58, 52]],
+    4: [[0, 0, 52], [46, 12, 50], [4, 52, 50], [44, 62, 50]]
+  };
   function renderYear() {
     py.innerHTML = "";
-    var by = {};
-    sorted(getMem()).forEach(function (x) { if (x.date.slice(0, 4) === String(vy)) (by[+x.date.slice(5, 7) - 1] = by[+x.date.slice(5, 7) - 1] || []).push(x); });
-    var top = el("section", "card");
-    top.appendChild(head(String(vy), "mm-year", function () { vy--; renderYear(); }, function () { vy++; renderYear(); }));
-    py.appendChild(top);
+    var by = {}, cnt = 0, nd = new Date();
+    sorted(getMem()).forEach(function (x) {
+      if (x.date.slice(0, 4) === String(vy)) { var k = +x.date.slice(5, 7) - 1; (by[k] = by[k] || []).push(x); cnt++; }
+    });
+    var card = el("section", "card mm-poster");
+    card.appendChild(head(String(vy), "mm-year", function () { vy--; renderYear(); }, function () { vy++; renderYear(); }));
+    card.appendChild(el("p", "small mm-cnt", cnt + (cnt === 1 ? " memory" : " memories") + " this year"));
+    var g = el("div", "mm-yg");
     for (var mo = 0; mo < 12; mo++) (function (mo) {
-      var list = by[mo] || [], sec = el("section", "card");
-      var hd = el("div", "mm-mhd");
-      var chip = el("span", "mm-mt", MONTHS[mo]); chip.style.background = "var(" + HUES[mo] + ")";
-      hd.appendChild(chip); hd.appendChild(el("span", "small", list.length ? list.length + (list.length > 1 ? " memories" : " memory") : ""));
-      sec.appendChild(hd);
+      var list = by[mo] || [], b = el("div", "mm-mb");
+      var nm = el("div", "mm-mn", MONTHS[mo].slice(0, 3));
+      if (vy === nd.getFullYear() && mo === nd.getMonth()) nm.classList.add("now");
+      b.appendChild(nm);
+      var bx = el("div", "mm-bx");
       if (!list.length) {
-        var em = el("button", "mm-empty", "🌱 Nothing here yet. Tap to add one.");
-        em.addEventListener("click", function () { openAdd(defDate(vy, mo)); });
-        sec.appendChild(em);
+        var gh = el("button", "mm-gh", "+"); gh.setAttribute("aria-label", "Add memory in " + MONTHS[mo]);
+        gh.addEventListener("click", function () { openAdd(defDate(vy, mo)); });
+        bx.appendChild(gh);
       } else {
-        var col = el("div", "mm-col");
-        list.slice(0, 8).forEach(function (p, i) {
-          var h = (p.id % 97 + i * 7) % 97, w = [84, 100, 72][h % 3];
-          var t = el("button", "mm-tile"); bg(t, p.photo);
-          t.style.width = w + "px"; t.style.transform = "rotate(" + ((h % 9) - 4) + "deg)";
+        var n = Math.min(list.length, 4), sl = SLOTS[n];
+        list.slice(0, n).forEach(function (p, i) {
+          var h = (p.id % 97 + i * 11) % 97, t = el("button", "mm-pol"), pi = el("div", "mm-pi");
+          t.style.cssText = "left:" + sl[i][0] + "%;top:" + sl[i][1] + "%;width:" + sl[i][2] + "%;transform:rotate(" + ((h % 13) - 6) + "deg);z-index:" + (i + 1);
+          bg(pi, p.photo); t.appendChild(pi);
           t.setAttribute("aria-label", p.title || "Memory");
           t.addEventListener("click", function () { openViewer(list, i); });
-          col.appendChild(t);
+          bx.appendChild(t);
         });
-        if (list.length > 8) {
-          var mb = el("button", "mm-tile more", "+" + (list.length - 8)); mb.style.width = "72px";
-          mb.addEventListener("click", function () { vm = { y: vy, m: mo }; setTab("month"); });
-          col.appendChild(mb);
+        if (list.length > 4) {
+          var bd = el("button", "mm-badge", "+" + (list.length - 4));
+          bd.addEventListener("click", function () { vm = { y: vy, m: mo }; setTab("month"); });
+          bx.appendChild(bd);
         }
-        sec.appendChild(col);
       }
-      py.appendChild(sec);
+      bx.appendChild(sticker(KINDS[mo % 4], SPOS[(mo * 3) % 4], (mo * 37 % 50) - 25, 18));
+      b.appendChild(bx); g.appendChild(b);
     })(mo);
+    card.appendChild(g);
+    py.appendChild(card);
   }
 
   // ===== Overlay, viewer, form =====
