@@ -6,9 +6,9 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F5F3EA",
-  "theme_color": "#71866B",
-  "icons": [
+"theme_color": "#DCCBFA",
+"background_color": "#DCCBFA"
+  "icons": 
     
     {
       "src": "bloom-icon-512.png",
@@ -16,5 +16,4 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
 }
