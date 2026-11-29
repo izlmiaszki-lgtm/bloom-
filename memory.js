@@ -11,14 +11,58 @@
   p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v7)";
   var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
   b.addEventListener("click", function () {
-    if (typeof showPage === "function") showPage("memory");
-    if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+    if (window.bloomOpenMemory) window.bloomOpenMemory();
+    else {
+      if (typeof showPage === "function") showPage("memory");
+      if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+    }
   });
   c.appendChild(h); c.appendChild(p); c.appendChild(b); my.appendChild(c);
 })();
 
 /* Sambungkan kartu "Memory" di halaman Myself (apa pun id-nya) ke halaman Memory */
 (function () {
+  // sorot tab "Myself" di menu bawah (bukan Home)
+  function navMyself() {
+    var tgt = null;
+    Array.prototype.forEach.call(document.querySelectorAll("nav *, [class*=nav] *, [class*=tab] *"), function (n) {
+      if (!tgt && n.children.length === 0 && (n.textContent || "").trim() === "Myself") tgt = n;
+    });
+    if (!tgt) return;
+    var item = tgt.closest("button, a, li, [role=button], [data-page], [data-go]") || tgt.parentNode;
+    if (!item || !item.parentNode) return;
+    var sibs = Array.prototype.slice.call(item.parentNode.children), re = /active|current|selected|\bon\b|\bsel\b/;
+    sibs.forEach(function (sb) {
+      if (sb === item) return;
+      var cls = Array.prototype.filter.call(sb.classList, function (c) { return re.test(c); });
+      if (cls.length) { cls.forEach(function (c) { sb.classList.remove(c); item.classList.add(c); }); }
+      if (sb.getAttribute("aria-current")) { sb.removeAttribute("aria-current"); item.setAttribute("aria-current", "page"); }
+    });
+  }
+  window.bloomOpenMemory = function () {
+    if (typeof showPage === "function") showPage("memory");
+    if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+    navMyself(); setTimeout(navMyself, 30); setTimeout(navMyself, 200);
+  };
+  // tombol "← Home" di halaman Memory -> kembali ke Myself
+  document.addEventListener("click", function (e) {
+    var pg = document.getElementById("page-memory");
+    if (!pg || !e.target || !pg.contains(e.target)) return;
+    var b = e.target.closest ? e.target.closest("button, a") : null;
+    if (!b || b.closest(".overlay, .mm-vw, .mm-ct")) return;
+    if (/Home/.test(b.textContent || "") && (b.textContent || "").length < 14) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (typeof showPage === "function") showPage("myself");
+    }
+  }, true);
+  setTimeout(function () {
+    var pg = document.getElementById("page-memory");
+    if (!pg) return;
+    Array.prototype.forEach.call(pg.querySelectorAll("button, a"), function (b) {
+      if (!b.closest(".overlay, .mm-vw, .mm-ct") && /Home/.test(b.textContent || "") && (b.textContent || "").length < 14)
+        b.textContent = "← Myself";
+    });
+  }, 300);
   function isMemCard(n) {
     var t = (n.textContent || "").replace(/^[^A-Za-z]+/, "");
     return t.indexOf("Memory") === 0 && t.length < 400;
@@ -31,8 +75,7 @@
       if (n.id === "mm-entry") return;
       if (n.nodeType === 1 && isMemCard(n)) {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        if (typeof showPage === "function") showPage("memory");
-        if (window.bloomMemoryTab) window.bloomMemoryTab("month");
+        window.bloomOpenMemory();
         return;
       }
       n = n.parentNode;
@@ -1376,4 +1419,3 @@ try {
   var ep = document.getElementById("mm-entry-note");
   if (ep) { ep.textContent = "Memory error: " + (err && err.message ? err.message : err); ep.style.fontWeight = "800"; }
 }
-
