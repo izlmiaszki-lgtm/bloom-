@@ -1,5 +1,5 @@
-const CACHE = "bloom-v23";
-const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "money.js", "books.js", "myself.js", "backup.js", "goals.js", "mascot.js", "manifest.json"];
+const CACHE = "bloom-v24";
+const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "film.js", "money.js", "books.js", "myself.js", "backup.js", "goals.js", "mascot.js", "manifest.json"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
