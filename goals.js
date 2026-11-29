@@ -426,4 +426,226 @@
   if (homeCard) {
     var oldP = homeCard.querySelector("p.empty");
     homeBox = el("div");
-    if (oldP) oldP.replaceWith(homeBox); else homeCard.append
+    if (oldP) oldP.replaceWith(homeBox); else homeCard.appendChild(homeBox);
+    homeCard.style.display = "block";
+  }
+  function renderHomeCard(all, tasks) {
+    if (!homeBox) return;
+    var act = all.filter(function (g) { return g.level !== "someday" && pctOf(g, all, tasks) < 100; });
+    act.sort(function (a, b) {
+      var r = RANK[a.level] - RANK[b.level];
+      if (r) return r;
+      var da = a.date || "9999", db = b.date || "9999";
+      if (da !== db) return da < db ? -1 : 1;
+      return a.id - b.id;
+    });
+    act = act.slice(0, 2);
+    homeBox.innerHTML = "";
+    if (act.length === 0) {
+      homeBox.appendChild(el("p", "empty", "No goals yet. Tap See all to add your first one."));
+      return;
+    }
+    act.forEach(function (g) {
+      var pc = pctOf(g, all, tasks);
+      var row = el("div", "gl-row");
+      var top = el("div", "gl-rtop");
+      top.appendChild(el("span", "", catOf(g.cat).icon));
+      top.appendChild(el("span", "t", g.title));
+      top.appendChild(el("b", "", pc + "%"));
+      row.appendChild(top);
+      var bar = el("div", "bar");
+      var f = el("i");
+      f.style.width = pc + "%";
+      bar.appendChild(f);
+      row.appendChild(bar);
+      row.addEventListener("click", function () {
+        if (typeof showPage === "function") showPage("goals");
+        go(g);
+      });
+      homeBox.appendChild(row);
+    });
+  }
+
+  // ===== Editor goal =====
+  var ed = { id: null, level: "annual", cat: "education", prio: "medium", parentId: null };
+  var overlay = el("div", "overlay");
+  overlay.hidden = true;
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h2 id="ge-title">New goal</h2>
+      <label>What do you want to grow?</label>
+      <input id="ge-name" class="capture" type="text" maxlength="80" placeholder="e.g. Improve my English to B2">
+      <div id="ge-levelwrap"><label>Level</label><div class="chips gl-wrap" id="ge-levels"></div></div>
+      <div id="ge-parentwrap"><label>Part of (optional)</label><select id="ge-parent" class="capture"></select></div>
+      <label>Category</label>
+      <div class="chips gl-wrap" id="ge-cats"></div>
+      <label>Priority</label>
+      <div class="chips gl-wrap" id="ge-prio"></div>
+      <div id="ge-datewrap"><label>Deadline (optional)</label><input id="ge-date" class="capture" type="date"></div>
+      <label>How will you know it's done? (optional)</label>
+      <input id="ge-ind" class="capture" type="text" maxlength="120" placeholder="e.g. Pass the B2 practice test">
+      <label>Notes (optional)</label>
+      <textarea id="ge-notes" class="capture"></textarea>
+      <div id="ge-stepswrap"><label>Small steps (optional, one per line)</label><textarea id="ge-steps" class="capture"></textarea></div>
+      <div class="row">
+        <button class="btn-main" id="ge-save">Save</button>
+        <button class="btn-main btn-soft" id="ge-cancel">Cancel</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  function fillParent(selected) {
+    var sel = $("#ge-parent");
+    sel.innerHTML = "";
+    if (ed.level === "annual" || ed.level === "someday") { $("#ge-parentwrap").hidden = true; return; }
+    $("#ge-parentwrap").hidden = false;
+    sel.appendChild(opt("", "None (standalone)"));
+    loadG().filter(function (g) {
+      return g.level !== "someday" && RANK[g.level] < RANK[ed.level] && g.id !== ed.id;
+    }).forEach(function (g) { sel.appendChild(opt(String(g.id), LABEL[g.level] + " · " + g.title)); });
+    sel.value = selected ? String(selected) : "";
+  }
+  function drawEditorChips() {
+    chipRow($("#ge-levels"), LEVEL_CHIPS, function () { return ed.level; }, function (id) {
+      ed.level = id;
+      fillParent(null);
+      $("#ge-datewrap").hidden = id === "someday";
+    });
+    chipRow($("#ge-cats"), CATS, function () { return ed.cat; }, function (id) { ed.cat = id; });
+    chipRow($("#ge-prio"), PRIOS, function () { return ed.prio; }, function (id) { ed.prio = id; });
+  }
+  function openEditor(o) {
+    o = o || {};
+    var g = o.goal || null;
+    ed.id = g ? g.id : null;
+    ed.level = g ? g.level : (o.level || (tab === "monthly" ? "monthly" : tab === "weekly" ? "weekly" : "annual"));
+    ed.cat = g ? g.cat : "education";
+    ed.prio = g ? g.priority : "medium";
+    $("#ge-title").textContent = g ? "Edit goal" : "New goal";
+    $("#ge-name").value = g ? g.title : "";
+    $("#ge-date").value = g ? (g.date || "") : "";
+    $("#ge-ind").value = g ? (g.indicator || "") : "";
+    $("#ge-notes").value = g ? (g.notes || "") : "";
+    $("#ge-steps").value = "";
+    $("#ge-levelwrap").hidden = !!g;
+    $("#ge-stepswrap").hidden = !!g;
+    $("#ge-datewrap").hidden = ed.level === "someday";
+    drawEditorChips();
+    fillParent(g ? g.parentId : (o.parentId || null));
+    overlay.hidden = false;
+    $("#ge-name").focus();
+  }
+  function closeEditor() { overlay.hidden = true; }
+  $("#ge-cancel").addEventListener("click", closeEditor);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeEditor(); });
+
+  $("#ge-save").addEventListener("click", function () {
+    var title = $("#ge-name").value.trim();
+    if (!title) { $("#ge-name").focus(); return; }
+    var parent = (ed.level === "annual" || ed.level === "someday") ? null : (parseInt($("#ge-parent").value, 10) || null);
+    var date = ed.level === "someday" ? "" : $("#ge-date").value;
+    var ind = $("#ge-ind").value.trim();
+    var notes = $("#ge-notes").value.trim();
+    var list = loadG();
+    if (ed.id) {
+      list.forEach(function (g) {
+        if (g.id === ed.id) {
+          g.title = title; g.cat = ed.cat; g.priority = ed.prio; g.date = date;
+          g.indicator = ind; g.notes = notes; g.parentId = parent;
+        }
+      });
+    } else {
+      var now = Date.now();
+      var steps = $("#ge-steps").value.split("\n")
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s; })
+        .map(function (s, i) { return { id: now + i + 1, text: s, done: false }; });
+      list.push({
+        id: now, title: title, level: ed.level, cat: ed.cat, priority: ed.prio,
+        date: date, indicator: ind, notes: notes, parentId: parent,
+        progress: 0, steps: steps, created: now
+      });
+      tab = ed.level === "someday" ? "annual" : ed.level;
+      openId = now;
+    }
+    saveG(list);
+    closeEditor();
+    render();
+  });
+
+  // ===== Hubungkan form tugas yang sudah ada dengan goal =====
+  var taskSel = null;
+  function ensureTaskSelect() {
+    if (taskSel) return;
+    var sheet = $("#overlay .sheet");
+    if (!sheet) return;
+    var row = sheet.querySelector(".row");
+    var lab = el("label", "", "Linked goal (optional)");
+    taskSel = el("select", "capture");
+    sheet.insertBefore(lab, row);
+    sheet.insertBefore(taskSel, row);
+  }
+  function fillTaskSelect(val) {
+    ensureTaskSelect();
+    if (!taskSel) return;
+    taskSel.innerHTML = "";
+    taskSel.appendChild(opt("", "No goal (manual task)"));
+    loadG().filter(function (g) { return g.level !== "someday"; })
+      .sort(function (a, b) { return RANK[b.level] - RANK[a.level]; })
+      .forEach(function (g) { taskSel.appendChild(opt(String(g.id), LABEL[g.level] + " · " + g.title)); });
+    taskSel.value = val || "";
+  }
+  function openTaskSheet(gid) {
+    if (typeof openSheet !== "function") return;
+    openSheet();
+    fillTaskSelect(gid ? String(gid) : "");
+  }
+  ["#hm-add", "#pl-add", "#fab"].forEach(function (sel) {
+    var b = $(sel);
+    if (b) b.addEventListener("click", function () { fillTaskSelect(""); });
+  });
+  var saveBtn = $("#f-save");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", function () {
+      if (!taskSel || !taskSel.value) return;
+      var name = $("#f-name").value.trim();
+      if (!name) return;
+      var ts = tasksAll();
+      for (var i = ts.length - 1; i >= 0; i--) {
+        if (ts[i].text === name && !ts[i].goalId) { ts[i].goalId = parseInt(taskSel.value, 10); break; }
+      }
+      if (typeof setTasks === "function") setTasks(ts);
+      if (typeof renderAll === "function") renderAll(); else render();
+    });
+  }
+
+  // ===== Tampilkan asal goal di daftar tugas =====
+  var baseTaskRow = typeof taskRow === "function" ? taskRow : null;
+  if (baseTaskRow) {
+    taskRow = function (t, full) {
+      var row = baseTaskRow(t, full);
+      var lb = row.querySelector(".lb");
+      if (lb) {
+        var bits = [];
+        if (!full && t.est) bits.push(t.est + " min");
+        if (t.goalId) {
+          var g = findIn(loadG(), t.goalId);
+          if (g) bits.push(g.title + " · " + LABEL[g.level] + " goal");
+        }
+        if (bits.length) lb.appendChild(el("div", "gl-origin", bits.join(" · ")));
+      }
+      return row;
+    };
+  }
+
+  // ===== Sambungkan ke app.js =====
+  if (typeof renderAll === "function") {
+    var origAll = renderAll;
+    renderAll = function () { origAll(); render(); };
+  }
+  $("#gl-fab").addEventListener("click", function () {
+    if (tab === "daily") openTaskSheet(""); else openEditor({});
+  });
+
+  render();
+})();
