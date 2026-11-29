@@ -960,27 +960,7 @@
     viewEl.innerHTML = ""; viewEl.appendChild(v);
   }
 
-  // ===== sambung kartu Film di halaman Myself =====
-  function isFilmCard(n) {
-    var t = (n.textContent || "").replace(/^[^A-Za-z]+/, "");
-    return t.indexOf("Film") === 0 && t.length < 300;
-  }
-  document.addEventListener("click", function (e) {
-    var m = document.getElementById("page-myself");
-    if (!m || !e.target || !m.contains(e.target)) return;
-    var n = e.target;
-    while (n && n !== m) {
-      if (n.nodeType === 1 && isFilmCard(n)) {
-        var b = e.target.closest ? e.target.closest("button, a") : null;
-        var wl = b && /Watchlist/i.test(b.textContent || "");
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        resetF(); ui.q = ""; searchEl.value = "";
-        openFilm(wl ? "watchlist" : "home");
-        return;
-      }
-      n = n.parentNode;
-    }
-  }, true);
+  // Kartu Film dibuka langsung oleh handler di myself.js melalui bloomOpenFilm().
 
   load(); render();
   }

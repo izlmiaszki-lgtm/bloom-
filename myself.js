@@ -157,7 +157,10 @@
   }
   tap("#mh-memory", openMemory);
   tap("#mh-book", function () { go("books"); });
-  tap("#mh-film", function () { toast("Watchlist is coming soon 🎬"); });
+  tap("#mh-film", function () {
+    if (typeof window.bloomOpenFilm === "function") window.bloomOpenFilm("home");
+    else toast("Film belum siap dibuka. Coba muat ulang Bloom.");
+  });
   tap("#mh-study", function () { go("focus"); });
   q("#mh-me").addEventListener("click", function () {
     var hello = document.getElementById("hm-hello");
