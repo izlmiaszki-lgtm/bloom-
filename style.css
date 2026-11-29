@@ -168,3 +168,8 @@ h1, h2, .fr { font-family: "Fredoka", "Nunito", system-ui, sans-serif; }
 
 body .nt-card, body .nt-search, body .hk-add { border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 body .nt-sheet, body .hk-sheet { border: 2.5px solid var(--ink); border-bottom: none; }
+.dn-toggle {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  border-top: 2px dashed var(--light-sage); margin-top: 4px; padding: 8px 0 4px;
+  color: var(--text-2); font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 0.85rem;
+}
