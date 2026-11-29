@@ -155,10 +155,38 @@ function toggleTask(id, ds) {
 }
 function deleteTask(id) {
   var cur = getTasks().filter(function (x) { return x.id === id; })[0];
-  if (cur && isRep(cur) && !confirm("Delete this repeating task for every day?")) return;
+  if (!cur) return;
+  if (isRep(cur)) {
+    openRepeatDeleteConfirm(id);
+    return;
+  }
+  removeTask(id);
+}
+function removeTask(id) {
   setTasks(getTasks().filter(function (x) { return x.id !== id; }));
   renderAll();
 }
+var pendingRepeatDeleteId = null;
+function openRepeatDeleteConfirm(id) {
+  pendingRepeatDeleteId = id;
+  $("#repeat-delete-overlay").hidden = false;
+  $("#repeat-delete-cancel").focus();
+}
+function closeRepeatDeleteConfirm() {
+  $("#repeat-delete-overlay").hidden = true;
+  pendingRepeatDeleteId = null;
+}
+$("#repeat-delete-cancel").addEventListener("click", closeRepeatDeleteConfirm);
+$("#repeat-delete-confirm").addEventListener("click", function () {
+  if (pendingRepeatDeleteId !== null) removeTask(pendingRepeatDeleteId);
+  closeRepeatDeleteConfirm();
+});
+$("#repeat-delete-overlay").addEventListener("click", function (e) {
+  if (e.target === this) closeRepeatDeleteConfirm();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("#repeat-delete-overlay").hidden) closeRepeatDeleteConfirm();
+});
 
 function taskRow(t, full, ds) {
   ds = ds || todayStr;
