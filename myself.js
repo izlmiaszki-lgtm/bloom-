@@ -1,28 +1,21 @@
 /* Bloom - Myself hub bergaya scrapbook.
-   Menyambung ke fitur yang sudah ada: Memory, Library (books.js), Study (tugas kategori Study), Goals. */
+   Menyambung ke fitur yang sudah ada: Memory, Library (books.js), Study (tugas kategori Study). */
 (function () {
   "use strict";
 
   var my = document.getElementById("page-myself");
   if (!my) return;
 
-  // Font tulisan tangan
-  var fl = document.createElement("link");
-  fl.rel = "stylesheet";
-  fl.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap";
-  document.head.appendChild(fl);
-
   var css = `
-    :root { --lav: #DCD0F7; }
-    @media (prefers-color-scheme: dark) { :root { --lav: #A592D6; } }
     #page-myself > .greeting, #page-myself > .subtitle, .lib-entry { display: none; }
     .mh { margin-bottom: 14px; }
-    .mh-hand, .mh-tag, .mh-note p { font-family: "Caveat", "Comic Sans MS", cursive; }
+    .mh-hand, .mh-tag { font-weight: 700; }
+    .mh-note p { font-family: "Fredoka", sans-serif; font-weight: 500; }
     .mh-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
     .mh-head > div:first-child { flex: 1; min-width: 0; }
     .mh-title { margin: 0; font-size: 2.1rem; line-height: 1.05; }
     .mh-title span { color: var(--primary); font-size: 1.6rem; }
-    .mh-tag { margin: 0; font-size: 1.2rem; color: var(--text-2); line-height: 1.1; }
+    .mh-tag { margin: 2px 0 0; font-size: .82rem; color: var(--text-2); line-height: 1.25; }
     .mh-me { width: 50px; height: 50px; flex: none; border-radius: 50%; border: 2.5px solid var(--ink);
       background: var(--surface); box-shadow: 0 3px 0 var(--ink); color: var(--text); padding: 0;
       display: flex; align-items: center; justify-content: center; }
@@ -35,7 +28,7 @@
     .mh-ch { display: flex; justify-content: space-between; align-items: center;
       font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 1.05rem; }
     .mh-ch b, .mh-ch em { font-size: .8rem; font-style: normal; font-weight: 800; }
-    .mh-hand { margin: 6px 0 0; font-size: 1.15rem; line-height: 1.1; }
+    .mh-hand { margin: 8px 0 0; font-size: .85rem; line-height: 1.3; }
     .mh-pill { display: inline-block; margin-top: 8px; padding: 5px 12px; border: 2px solid var(--ink); border-radius: 999px;
       background: var(--surface); color: var(--text); font-size: .8rem; font-weight: 800; }
 
@@ -52,10 +45,10 @@
     .mh-note { background: #CDBFF0; color: #3B2A45; border: 2.5px solid var(--ink); border-radius: 6px 6px 20px 6px;
       box-shadow: 0 3px 0 var(--ink); padding: 18px 8px 14px; transform: rotate(3deg); text-align: center; position: relative; }
     .mh-note::before { content: "💛"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 1.3rem; }
-    .mh-note p { margin: 0; font-size: 1.25rem; line-height: 1.1; }
+    .mh-note p { margin: 0; font-size: 1rem; line-height: 1.3; }
 
     .mh-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 34px; }
-    .mh-book { background: var(--lav); }
+    .mh-book { background: var(--sky); }
     .mh-film { background: var(--yellow); }
     .mh-pet2 { position: absolute; top: -33px; left: 22px; width: 52px; }
     .mh-spines { display: flex; align-items: flex-end; gap: 3px; height: 70px; margin-top: 8px; }
@@ -66,22 +59,20 @@
       background: repeating-linear-gradient(90deg, #2B2238 0 7px, transparent 7px 12px); }
     .mh-strip::before { top: -1px; } .mh-strip::after { bottom: -1px; }
 
-    .mh-row3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 14px; }
+    .mh-row3 { margin-top: 14px; }
+    .mh-study-body { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .mh-study-side { flex: 1; min-width: 0; }
     .mh-study { background: var(--mint); }
-    .mh-desk { margin-top: 8px; height: 74px; border: 5px solid #fff; border-bottom-width: 14px; transform: rotate(-3deg);
+    .mh-desk { flex: 0 0 46%; height: 84px; border: 5px solid #fff; border-bottom-width: 14px; transform: rotate(-3deg);
       box-shadow: 0 2px 6px rgba(0,0,0,.2); background: linear-gradient(135deg, #F0E2C8 0 50%, #D9C7A6 50% 100%); position: relative; }
     .mh-desk::after { content: "11:11"; position: absolute; left: 12px; top: 8px; padding: 2px 6px; background: #2B2238; color: #fff;
       font-family: "Fredoka", sans-serif; font-size: .8rem; border-radius: 4px; }
     .mh-prog { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     .mh-prog .bar { flex: 1; height: 10px; }
     .mh-prog b { font-family: "Fredoka", sans-serif; font-size: .95rem; }
-    .mh-col { display: flex; flex-direction: column; gap: 12px; }
-    .mh-goals { background: var(--pink); }
-    .mh-goals ul { list-style: none; margin: 6px 0 0; padding: 0; font-family: "Caveat", cursive; font-size: 1.1rem; line-height: 1.25; }
-    .mh-goals li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mh-cloud { background: var(--surface); color: var(--text); border: 2.5px solid var(--ink); border-radius: 26px;
-      padding: 10px 8px; text-align: center; font-family: "Caveat", cursive; font-weight: 700; font-size: 1.25rem;
-      line-height: 1.1; box-shadow: 0 3px 0 var(--ink); }
+    .mh-cloud { width: 172px; margin: 14px 0 0 auto; background: var(--surface); color: var(--text); border: 2.5px solid var(--ink);
+      border-radius: 26px; padding: 10px 8px; text-align: center; font-family: "Fredoka", sans-serif; font-weight: 600;
+      font-size: .95rem; line-height: 1.2; box-shadow: 0 3px 0 var(--ink); }
     .mh-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 20; padding: 10px 16px;
       background: var(--surface); color: var(--text); border: 2.5px solid var(--ink); border-radius: 14px;
       box-shadow: 0 3px 0 var(--ink); font-weight: 800; font-size: .9rem; }
@@ -126,12 +117,11 @@
     '<p class="mh-hand">Movie night?</p><span class="mh-pill">My Watchlist →</span></section></div>' +
 
     '<div class="mh-row3"><section class="mh-card mh-study" id="mh-study" role="button" tabindex="0">' +
-    '<div class="mh-ch"><span>🎓 Study</span><em>→</em></div><div class="mh-desk"></div>' +
+    '<div class="mh-ch"><span>🎓 Study</span><em>→</em></div>' +
+    '<div class="mh-study-body"><div class="mh-desk"></div><div class="mh-study-side">' +
     '<p class="mh-hand" id="mh-studytxt">small steps, big dreams ♡</p>' +
-    '<div class="mh-prog"><div class="bar"><i id="mh-sfill"></i></div><b id="mh-spct">0%</b></div></section>' +
-    '<div class="mh-col"><section class="mh-card mh-goals" id="mh-goals" role="button" tabindex="0">' +
-    '<div class="mh-ch"><span>🎯 Goals</span></div><ul id="mh-glist"></ul></section>' +
-    '<div class="mh-cloud">Just blooming ♡ 🌼</div></div></div>';
+    '<div class="mh-prog"><div class="bar"><i id="mh-sfill"></i></div><b id="mh-spct">0%</b></div></div></div></section>' +
+    '<div class="mh-cloud">Just blooming ♡ 🌼</div></div>';
   my.insertBefore(hub, my.firstChild);
 
   function q(id) { return hub.querySelector(id); }
@@ -169,7 +159,6 @@
   tap("#mh-book", function () { go("books"); });
   tap("#mh-film", function () { toast("Watchlist is coming soon 🎬"); });
   tap("#mh-study", function () { go("focus"); });
-  tap("#mh-goals", function () { go("goals"); });
   q("#mh-me").addEventListener("click", function () {
     var hello = document.getElementById("hm-hello");
     if (hello) hello.click();
@@ -197,25 +186,6 @@
     q("#mh-spct").textContent = pct + "%";
     q("#mh-studytxt").textContent = tot ? "small steps, big dreams ♡" : "add a Study task to begin ♡";
 
-    // daftar goals (maksimal 3)
-    var list = q("#mh-glist");
-    list.textContent = "";
-    var names = [];
-    try {
-      var g = JSON.parse(localStorage.getItem("bloom_goals"));
-      if (Array.isArray(g)) {
-        g.forEach(function (x) {
-          var nm = x && (x.title || x.name || x.text);
-          if (nm && names.length < 3) names.push({ n: nm, d: !!(x.done || x.progress >= 100) });
-        });
-      }
-    } catch (e) {}
-    if (!names.length) names.push({ n: "Set your first goal", d: false });
-    names.forEach(function (x) {
-      var li = document.createElement("li");
-      li.textContent = (x.d ? "☑ " : "☐ ") + x.n;
-      list.appendChild(li);
-    });
   }
 
   if (typeof window.showPage === "function") {
