@@ -1,5 +1,6 @@
-/* Bloom Memory v3: jurnal foto (Monthly / Yearly) + Notes lama.
-   Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis). */
+/* Bloom Memory v4: jurnal foto (Monthly / Yearly) + Notes lama.
+   Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis).
+   v4: saat tanggal diketuk, kenangan tampil sebagai buku scrapbook (spread 2 halaman). */
 (function () {
   var my = document.getElementById("page-myself");
   if (!my || document.getElementById("mm-entry")) return;
@@ -7,7 +8,7 @@
   c.className = "card c-pink"; c.id = "mm-entry";
   var h = document.createElement("h2"); h.textContent = "Memory 📸";
   var p = document.createElement("p"); p.id = "mm-entry-note"; p.className = "empty";
-  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v3)";
+  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v4)";
   var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
   b.addEventListener("click", function () {
     if (typeof showPage === "function") showPage("memory");
@@ -139,6 +140,42 @@ try {
       box-shadow: 0 0 0 3px var(--ink), 0 3px 0 3px var(--ink); }
     .mm-sh:active { transform: scale(.93); }
     .mm-next { width: auto; min-width: 96px; padding: 9px 12px; font-size: .9rem; }
+
+    /* ===== Buku scrapbook (viewer) ===== */
+    .sheet.mm-vs { background: #3f4569 !important; color: #fff; }
+    .mm-vs .linkbtn { color: #fff; }
+    .mm-vs .mm-snap { padding: 8px 0 14px; }
+    .mm-vs .mm-slide { padding: 0 4px; box-sizing: border-box; }
+    .mm-book { display: flex; border: 2.5px solid var(--ink); border-radius: 10px; background: #fffef9;
+      box-shadow: 3px 0 0 #e8895a, 0 5px 0 var(--ink), 0 14px 18px rgba(0,0,0,.35);
+      animation: mmOpen .5s ease both; }
+    @keyframes mmOpen { from { transform: perspective(700px) rotateY(-40deg) scale(.85); opacity: 0; }
+      to { transform: none; opacity: 1; } }
+    .mm-pg { position: relative; width: 50%; aspect-ratio: 1 / 1.4; overflow: hidden; background-color: #fffef9;
+      background-size: auto, 12px 12px, 12px 12px; }
+    .mm-pg.l { border-radius: 8px 0 0 8px;
+      background-image: linear-gradient(to left, rgba(59,42,69,.16), transparent 14%),
+        linear-gradient(rgba(120,200,170,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,170,.3) 1px, transparent 1px); }
+    .mm-pg.r { border-radius: 0 8px 8px 0;
+      background-image: linear-gradient(to right, rgba(59,42,69,.16), transparent 14%),
+        linear-gradient(rgba(120,200,170,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(120,200,170,.3) 1px, transparent 1px); }
+    .mm-pg.l::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1.5px; background: rgba(59,42,69,.35); }
+    .mm-fr { position: absolute; margin: 0; min-height: 0; border: 0; font: inherit; cursor: pointer; }
+    .mm-fp { background-size: cover; background-position: center; pointer-events: none; }
+    .mm-fr.pink { padding: 10px 3px 3px; background: #efc9f4; border: 1.5px solid #c58bd8; border-radius: 4px; box-shadow: 0 2px 0 rgba(59,42,69,.25); }
+    .mm-fr.pink::before { content: ""; position: absolute; top: 3px; left: 5px; width: 20px; height: 4px;
+      background: radial-gradient(circle, #b66fcb 1.6px, transparent 2px) 0 0 / 6px 4px; }
+    .mm-fr.pol { padding: 3px 3px 12px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); }
+    .mm-fr.plain { padding: 2px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.28); }
+    .mm-fr.pol::after, .mm-fr.plain::after { content: ""; position: absolute; top: -5px; left: 35%; width: 30%; height: 10px;
+      background: rgba(255,190,150,.85); transform: rotate(-4deg); }
+    .mm-zone { position: absolute; left: 5%; right: 5%; top: 3%; height: 54%; }
+    .mm-tx { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; padding: 6px 10px 8px; overflow-y: auto; color: #3b2a45; }
+    .mm-tx.full { top: 0; height: auto; padding-top: 16px; }
+    .mm-tag { display: inline-block; padding: 1px 6px; margin-bottom: 3px; font-size: .55rem; font-weight: 800;
+      background: rgba(255,200,160,.9); transform: rotate(-2deg); }
+    .mm-tt { margin: 2px 0 3px; font-family: "Fredoka", sans-serif; font-size: .95rem; line-height: 1.15; color: var(--primary); }
+    .mm-ds2 { margin: 0; font-size: .66rem; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
   `;
   document.head.appendChild(st);
 
@@ -185,7 +222,9 @@ try {
     star: '<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
     flower: '<g fill="var(--pink)" stroke="var(--ink)" stroke-width="1.4"><circle cx="12" cy="6.5" r="4.2"/><circle cx="17.2" cy="10.3" r="4.2"/><circle cx="15.2" cy="16.4" r="4.2"/><circle cx="8.8" cy="16.4" r="4.2"/><circle cx="6.8" cy="10.3" r="4.2"/></g><circle cx="12" cy="12" r="3.2" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.4"/>',
     sparkle: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--mint)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>',
-    pin: '<path d="M12 14v8" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="9" r="6" fill="var(--high)" stroke="var(--ink)" stroke-width="1.8"/>'
+    pin: '<path d="M12 14v8" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="9" r="6" fill="var(--high)" stroke="var(--ink)" stroke-width="1.8"/>',
+    bow: '<path d="M12 12L3 6.5v11L12 12zM12 12l9-5.5v11L12 12z" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12l-3 8M12 12l3 8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.5"/>',
+    spark2: '<path d="M12 2c.8 5 2.2 8.2 10 10-7.8 1.8-9.2 5-10 10-.8-5-2.2-8.2-10-10 7.8-1.8 9.2-5 10-10z" fill="var(--high)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>'
   };
   var KINDS = ["star", "flower", "sparkle", "pin"];
   var SPOS = ["top:-6px;right:0", "bottom:-2px;left:-4px", "top:26%;right:-6px", "bottom:8%;right:-4px"];
@@ -303,33 +342,77 @@ try {
     document.body.appendChild(o);
     return { o: o, s: s };
   }
-  var V = overlay(), F = overlay(), draft = null;
+  var V = overlay(), F = overlay(), Z = overlay(), draft = null;
 
-  // ----- Viewer: kenangan di hari itu, bisa digeser, catatan di bawah foto -----
+  // ----- Zoom satu foto (ketuk foto di buku) -----
+  function zoom(src) {
+    var s = Z.s; s.innerHTML = "";
+    var big = el("div", "mm-big"), img = el("img"); img.src = src; big.appendChild(img); s.appendChild(big);
+    var cl = el("button", "linkbtn mm-pick", "Close");
+    cl.addEventListener("click", function () { Z.o.hidden = true; });
+    s.appendChild(cl); Z.o.hidden = false;
+  }
+
+  // ----- Buku scrapbook: halaman kiri = kolase foto, halaman kanan = foto sisa + cerita -----
+  // slot: [left %, top %, width %, rotasi, rasio foto]
+  var BSL = {
+    1: [[9, 12, 82, -2, 0.8]],
+    2: [[5, 4, 66, -3, 1], [33, 44, 62, 3, 1]],
+    3: [[4, 3, 56, -3, 1], [42, 26, 54, 3, 1], [6, 56, 50, 2, 1]],
+    4: [[2, 2, 56, -3, 1], [44, 15, 52, 3, 1], [3, 50, 48, 2, 1], [50, 58, 46, -2, 1]]
+  };
+  var RSL = {
+    1: [[14, 2, 70, 2, 1.1]],
+    2: [[2, 2, 52, -3, 1], [44, 10, 52, 3, 1]],
+    3: [[1, 1, 44, -3, 1.2], [52, 4, 44, 3, 1.2], [26, 42, 46, 2, 1.2]],
+    4: [[0, 2, 44, -3, 1.2], [52, 0, 44, 3, 1.2], [6, 42, 40, 2, 1.2], [54, 40, 40, -2, 1.2]]
+  };
+  var FR = ["pink", "pol", "plain"];
+  var BK = ["bow", "sparkle", "star", "flower", "spark2"];
+
+  function collage(zone, photos, slots, seed) {
+    photos.forEach(function (p, i) {
+      var sl = slots[i], f = el("button", "mm-fr " + FR[(seed + i) % 3]), pi = el("div", "mm-fp");
+      f.style.cssText = "left:" + sl[0] + "%;top:" + sl[1] + "%;width:" + sl[2] + "%;transform:rotate(" + sl[3] + "deg);z-index:" + (i + 1);
+      pi.style.aspectRatio = String(sl[4]);
+      bg(pi, p); f.appendChild(pi);
+      f.setAttribute("aria-label", "Zoom photo");
+      f.addEventListener("click", function () { zoom(p); });
+      zone.appendChild(f);
+    });
+  }
+
+  function bookEl(m) {
+    var ph = m.photos, n = ph.length, a = Math.ceil(n / 2), r = n - a, seed = m.id % 7;
+    var bk = el("div", "mm-book"), L = el("div", "mm-pg l"), R = el("div", "mm-pg r");
+    collage(L, ph.slice(0, a), BSL[a], seed);
+    L.appendChild(sticker(BK[seed % 5], "top:1%;right:2%", 12, 28));
+    L.appendChild(sticker(BK[(seed + 1) % 5], "bottom:2%;left:4%", -10, 20));
+    if (r) {
+      var zone = el("div", "mm-zone");
+      collage(zone, ph.slice(a), RSL[r], seed + a);
+      R.appendChild(zone);
+    }
+    var tx = el("div", "mm-tx" + (r ? "" : " full"));
+    tx.appendChild(el("span", "mm-tag", longDate(m.date)));
+    tx.appendChild(el("h3", "mm-tt", m.title || "Untitled"));
+    if (m.desc) tx.appendChild(el("p", "mm-ds2", m.desc));
+    R.appendChild(tx);
+    R.appendChild(sticker(BK[(seed + 2) % 5], "bottom:1%;right:3%", 10, 22));
+    bk.appendChild(L); bk.appendChild(R);
+    return bk;
+  }
+
+  // ----- Viewer: kenangan di hari itu tampil sebagai buku, bisa digeser -----
   function openViewer(list, i) {
-    var s = V.s; s.innerHTML = "";
+    var s = V.s; s.innerHTML = ""; s.classList.add("mm-vs");
     var pills = el("div", "chips"), snap = el("div", "mm-snap"), pb = [];
     list.forEach(function (m, k) {
       var p1 = el("button", "chip" + (k === i ? " active" : ""), m.title ? m.title.slice(0, 14) : String(k + 1));
       p1.addEventListener("click", function () { snap.scrollTo({ left: k * snap.clientWidth, behavior: "smooth" }); });
       pills.appendChild(p1); pb.push(p1);
-      var sl = el("div", "mm-slide"), big = el("div", "mm-big"), img = el("img");
-      img.src = m.photos[0]; img.alt = m.title || "Memory"; big.appendChild(img); sl.appendChild(big);
-      if (m.photos.length > 1) {
-        var th = el("div", "mm-th");
-        m.photos.forEach(function (p, j) {
-          var b = el("button", "mm-thb" + (j === 0 ? " on" : "")); bg(b, p);
-          b.addEventListener("click", function () {
-            img.src = p;
-            Array.prototype.forEach.call(th.children, function (x, y) { x.classList.toggle("on", y === j); });
-          });
-          th.appendChild(b);
-        });
-        sl.appendChild(th);
-      }
-      sl.appendChild(el("h2", "", m.title || "Untitled"));
-      sl.appendChild(el("p", "mm-dt", longDate(m.date)));
-      if (m.desc) sl.appendChild(el("p", "mm-ds", m.desc));
+      var sl = el("div", "mm-slide");
+      sl.appendChild(bookEl(m));
       var ed = el("button", "btn-main", "Edit"); ed.style.marginTop = "12px";
       ed.addEventListener("click", function () {
         V.o.hidden = true;
