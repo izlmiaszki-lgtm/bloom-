@@ -13,8 +13,12 @@
   };
   var CHEERS = ["Hehe, hi! 👋", "You've got this!", "Small steps count 🌱", "I'm proud of you ♡", "Water break? 💧"];
 
-  var hero = $(".hero");
-  if (!hero) return;
+  var hero = document.querySelector(".hero");
+
+if (!hero) {
+  console.error("Bloom Mascot: elemen .hero tidak ditemukan");
+  return;
+}
 
   // ===== Gaya =====
   var style = document.createElement("style");
