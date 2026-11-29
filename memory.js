@@ -1,4 +1,4 @@
-/* Bloom Memory v2: jurnal foto (Monthly / Yearly) + Notes lama.
+/* Bloom Memory v3: jurnal foto (Monthly / Yearly) + Notes lama.
    Dimuat SETELAH notes.js. Data: localStorage "bloom_memories" (ikut backup.js otomatis). */
 (function () {
   var my = document.getElementById("page-myself");
@@ -7,7 +7,7 @@
   c.className = "card c-pink"; c.id = "mm-entry";
   var h = document.createElement("h2"); h.textContent = "Memory 📸";
   var p = document.createElement("p"); p.id = "mm-entry-note"; p.className = "empty";
-  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v2)";
+  p.style.color = "var(--on)"; p.style.marginBottom = "8px"; p.textContent = "Photos and the stories behind them. (memory.js v3)";
   var b = document.createElement("button"); b.className = "btn-main"; b.textContent = "Open Memory";
   b.addEventListener("click", function () {
     if (typeof showPage === "function") showPage("memory");
@@ -26,13 +26,23 @@ try {
 
   function $(s, r) { return (r || document).querySelector(s); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  var MAXP = 8;
   function getMem() {
-    try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; }
-    catch (e) { return []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY));
+      if (!Array.isArray(v)) return [];
+      return v.filter(function (x) { return x && (x.photos && x.photos.length || x.photo); }).map(function (x) {
+        x.photos = x.photos && x.photos.length ? x.photos : [x.photo];
+        x.photo = x.photos[0];
+        return x;
+      });
+    } catch (e) { return []; }
   }
   function setMem(l) {
-    try { localStorage.setItem(KEY, JSON.stringify(l)); return true; }
-    catch (e) { alert("Penyimpanan HP penuh. Hapus beberapa kenangan atau simpan backup dulu."); return false; }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(l.map(function (x) { var c = {}; for (var k in x) if (k !== "photo") c[k] = x[k]; return c; })));
+      return true;
+    } catch (e) { alert("Penyimpanan HP penuh. Hapus beberapa kenangan atau simpan backup dulu."); return false; }
   }
   function sorted(l) {
     return l.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.created - b.created; });
@@ -96,6 +106,39 @@ try {
     textarea.capture { min-height: 100px; resize: vertical; }
     .mm-del { display: block; margin: 12px auto 0; color: var(--high); }
     .mm-pick { display: block; margin-top: 10px; }
+    .mm-cnt2 { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border: 1.5px solid var(--ink); border-radius: 999px;
+      background: var(--peach); color: var(--on); font-size: .55rem; font-weight: 800; line-height: 1.45; }
+    .mm-snap { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .mm-snap::-webkit-scrollbar { display: none; }
+    .mm-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+    .mm-th { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; padding: 2px 2px 4px; }
+    .mm-thb { flex: none; width: 52px; height: 52px; padding: 0; border: 2.5px solid var(--ink); border-radius: 10px;
+      background-size: cover; background-position: center; }
+    .mm-thb.on { box-shadow: 0 0 0 3px var(--primary); }
+    .mm-strip { padding-top: 10px; margin-top: 0; }
+    .mm-strip .mm-thb { width: 74px; height: 74px; }
+    .mm-sw { position: relative; flex: none; }
+    .mm-rm { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; padding: 0; border: 2px solid var(--ink);
+      border-radius: 50%; background: var(--high); color: #fff; font-size: .62rem; line-height: 1; }
+    .mm-add { display: flex; align-items: center; justify-content: center; background: var(--light-sage); border-style: dashed;
+      color: var(--primary); font-family: "Fredoka", sans-serif; font-size: 1.8rem; }
+    .mm-cam { position: fixed; inset: 0; z-index: 30; background: #120d1a; }
+    .mm-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #120d1a; }
+    .mm-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .12s; }
+    .mm-flash.on { opacity: .85; }
+    .mm-cb { width: 46px; height: 46px; padding: 0; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--surface);
+      color: var(--text); font-size: 1.2rem; box-shadow: 0 2px 0 var(--ink); }
+    .mm-cb.top { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+    .mm-cb.l { left: 14px; } .mm-cb.r { right: 14px; }
+    .mm-hint { position: absolute; left: 14px; right: 14px; bottom: 132px; z-index: 2; margin: 0; text-align: center; color: #fff;
+      font-weight: 800; font-size: .85rem; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+    .mm-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px calc(env(safe-area-inset-bottom, 0px) + 24px); background: linear-gradient(transparent, rgba(18,13,26,.7)); }
+    .mm-sl { width: 100px; display: flex; } .mm-sr { justify-content: flex-end; }
+    .mm-sh { width: 76px; height: 76px; padding: 0; border: 5px solid var(--surface); border-radius: 50%; background: var(--peach);
+      box-shadow: 0 0 0 3px var(--ink), 0 3px 0 3px var(--ink); }
+    .mm-sh:active { transform: scale(.93); }
+    .mm-next { width: auto; min-width: 96px; padding: 9px 12px; font-size: .9rem; }
   `;
   document.head.appendChild(st);
 
@@ -173,12 +216,10 @@ try {
       var c = el("button", "mm-cell" + (list ? " has" : "") + (ds === today ? " today" : ""));
       c.setAttribute("aria-label", list ? "Open memories " + ds : "Add memory " + ds);
       if (list) {
-        var box = el("div", "mm-ph mm-n" + Math.min(list.length, 4));
-        list.slice(0, 4).forEach(function (p, k) {
-          var t = el("div"); bg(t, p.photo);
-          if (list.length > 4 && k === 3) t.appendChild(el("span", "mm-more", "+" + (list.length - 3)));
-          box.appendChild(t);
-        });
+        var box = el("div", "mm-ph mm-n1"), t = el("div"), tot = 0;
+        bg(t, list[0].photo); box.appendChild(t);
+        list.forEach(function (x) { tot += x.photos.length; });
+        if (tot > 1) t.appendChild(el("span", "mm-cnt2", "+" + (tot - 1)));
         c.appendChild(box);
       }
       c.appendChild(el("span", "mm-d", d));
@@ -254,7 +295,7 @@ try {
     py.appendChild(card);
   }
 
-  // ===== Overlay, viewer, form =====
+  // ===== Overlay, viewer, kamera, form =====
   function overlay() {
     var o = el("div", "overlay"); o.hidden = true;
     var s = el("div", "sheet"); o.appendChild(s);
@@ -262,61 +303,118 @@ try {
     document.body.appendChild(o);
     return { o: o, s: s };
   }
-  var V = overlay(), F = overlay(), C = overlay();
+  var V = overlay(), F = overlay(), draft = null;
 
+  // ----- Viewer: kenangan di hari itu, bisa digeser, catatan di bawah foto -----
   function openViewer(list, i) {
-    var p = list[i], s = V.s;
-    s.innerHTML = "";
-    var big = el("div", "mm-big"), img = el("img"); img.src = p.photo; img.alt = p.title || "Memory";
-    big.appendChild(img); s.appendChild(big);
+    var s = V.s; s.innerHTML = "";
+    var pills = el("div", "chips"), snap = el("div", "mm-snap"), pb = [];
+    list.forEach(function (m, k) {
+      var p1 = el("button", "chip" + (k === i ? " active" : ""), m.title ? m.title.slice(0, 14) : String(k + 1));
+      p1.addEventListener("click", function () { snap.scrollTo({ left: k * snap.clientWidth, behavior: "smooth" }); });
+      pills.appendChild(p1); pb.push(p1);
+      var sl = el("div", "mm-slide"), big = el("div", "mm-big"), img = el("img");
+      img.src = m.photos[0]; img.alt = m.title || "Memory"; big.appendChild(img); sl.appendChild(big);
+      if (m.photos.length > 1) {
+        var th = el("div", "mm-th");
+        m.photos.forEach(function (p, j) {
+          var b = el("button", "mm-thb" + (j === 0 ? " on" : "")); bg(b, p);
+          b.addEventListener("click", function () {
+            img.src = p;
+            Array.prototype.forEach.call(th.children, function (x, y) { x.classList.toggle("on", y === j); });
+          });
+          th.appendChild(b);
+        });
+        sl.appendChild(th);
+      }
+      sl.appendChild(el("h2", "", m.title || "Untitled"));
+      sl.appendChild(el("p", "mm-dt", longDate(m.date)));
+      if (m.desc) sl.appendChild(el("p", "mm-ds", m.desc));
+      var ed = el("button", "btn-main", "Edit"); ed.style.marginTop = "12px";
+      ed.addEventListener("click", function () {
+        V.o.hidden = true;
+        openForm({ mem: m, photos: m.photos.slice(), title: m.title || "", desc: m.desc || "", date: m.date });
+      });
+      sl.appendChild(ed); snap.appendChild(sl);
+    });
     if (list.length > 1) {
-      var nv = el("div", "mm-nav");
-      var pr = el("button", "cal-nav", "‹"), nx = el("button", "cal-nav", "›");
-      pr.addEventListener("click", function () { openViewer(list, (i + list.length - 1) % list.length); });
-      nx.addEventListener("click", function () { openViewer(list, (i + 1) % list.length); });
-      nv.appendChild(pr); nv.appendChild(el("span", "", (i + 1) + " / " + list.length)); nv.appendChild(nx);
-      s.appendChild(nv);
+      s.appendChild(pills);
+      snap.addEventListener("scroll", function () {
+        var k = Math.round(snap.scrollLeft / (snap.clientWidth || 1));
+        pb.forEach(function (b, j) { b.classList.toggle("active", j === k); });
+      });
     }
-    s.appendChild(el("h2", "", p.title || "Untitled"));
-    s.appendChild(el("p", "mm-dt", longDate(p.date)));
-    if (p.desc) s.appendChild(el("p", "mm-ds", p.desc));
-    var row = el("div", "row");
-    var ed = el("button", "btn-main", "Edit"), cl = el("button", "btn-main btn-soft", "Close");
-    ed.addEventListener("click", function () { V.o.hidden = true; openForm(p, p.photo, p.date); });
+    s.appendChild(snap);
+    var cl = el("button", "linkbtn mm-pick", "Close");
     cl.addEventListener("click", function () { V.o.hidden = true; });
-    row.appendChild(ed); row.appendChild(cl); s.appendChild(row);
+    s.appendChild(cl);
     V.o.hidden = false;
+    snap.scrollLeft = i * snap.clientWidth;
   }
 
-  // pilih sumber foto: kamera atau galeri
-  var camIn = el("input"), galIn = el("input"), pendingDate = ymd(new Date());
-  camIn.type = galIn.type = "file"; camIn.accept = galIn.accept = "image/*"; camIn.setAttribute("capture", "environment");
-  camIn.hidden = galIn.hidden = true;
-  document.body.appendChild(camIn); document.body.appendChild(galIn);
-  [camIn, galIn].forEach(function (inp) {
-    inp.addEventListener("change", function () {
-      var f = inp.files && inp.files[0]; inp.value = "";
-      if (!f) return;
-      shrink(f, function (data) {
-        if (!data) { alert("Foto tidak bisa dibaca. Coba foto lain."); return; }
-        openForm(null, data, pendingDate);
-      });
-    });
-  });
-  function openAdd(date) {
-    pendingDate = date || ymd(new Date());
-    var s = C.s; s.innerHTML = "";
-    s.appendChild(el("h2", "", "New memory"));
-    s.appendChild(el("p", "small", "Pick a photo to keep with its story."));
-    var a = el("button", "btn-main mm-pick", "📷 Take a photo"), b = el("button", "btn-main btn-soft mm-pick", "🖼️ Choose from gallery");
-    b.style.width = "100%";
-    var c = el("button", "linkbtn mm-pick", "Cancel");
-    a.addEventListener("click", function () { C.o.hidden = true; camIn.click(); });
-    b.addEventListener("click", function () { C.o.hidden = true; galIn.click(); });
-    c.addEventListener("click", function () { C.o.hidden = true; });
-    s.appendChild(a); s.appendChild(b); s.appendChild(c);
-    C.o.hidden = false;
+  // ----- Kamera layar penuh ala Instagram -----
+  var cam = el("div", "mm-cam"); cam.hidden = true;
+  var vid = el("video", "mm-vid"); vid.setAttribute("playsinline", ""); vid.muted = true; vid.autoplay = true;
+  var flash = el("div", "mm-flash");
+  var xb = el("button", "mm-cb top l", "✕"), fl = el("button", "mm-cb top r", "⟲");
+  var hint = el("p", "mm-hint"), bar = el("div", "mm-bar");
+  var gb = el("button", "mm-cb", "🖼️"), sh = el("button", "mm-sh"), nx = el("button", "btn-main mm-next", "Next ›");
+  xb.setAttribute("aria-label", "Close camera"); fl.setAttribute("aria-label", "Flip camera");
+  gb.setAttribute("aria-label", "Gallery"); sh.setAttribute("aria-label", "Take photo");
+  var sl1 = el("div", "mm-sl"), sl2 = el("div", "mm-sl mm-sr");
+  sl1.appendChild(gb); sl2.appendChild(nx); bar.appendChild(sl1); bar.appendChild(sh); bar.appendChild(sl2);
+  [vid, flash, xb, fl, hint, bar].forEach(function (n) { cam.appendChild(n); });
+  document.body.appendChild(cam);
+  var stream = null, facing = "environment";
+  var galIn = el("input"); galIn.type = "file"; galIn.accept = "image/*"; galIn.multiple = true; galIn.hidden = true;
+  document.body.appendChild(galIn);
+
+  function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } vid.srcObject = null; }
+  function closeCam() { stopCam(); cam.hidden = true; }
+  function updCam(msg) {
+    var n = draft ? draft.photos.length : 0;
+    nx.style.visibility = n ? "visible" : "hidden"; nx.textContent = "Next (" + n + ") ›";
+    hint.textContent = msg || (n ? n + " / " + MAXP + " photos" : "Tap the circle to take a photo");
   }
+  function startCam() {
+    stopCam();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { updCam("Camera not available. Use the gallery 🖼️"); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+      .then(function (st) {
+        stream = st; vid.srcObject = st; vid.style.transform = facing === "user" ? "scaleX(-1)" : ""; vid.play();
+      })
+      .catch(function () { updCam("Camera is blocked. Allow it in browser settings, or use the gallery 🖼️"); });
+  }
+  function openCamera() { cam.hidden = false; updCam(); startCam(); }
+  function openAdd(date) {
+    draft = { mem: null, photos: [], title: "", desc: "", date: date || ymd(new Date()) };
+    openCamera();
+  }
+  sh.addEventListener("click", function () {
+    if (!stream || !vid.videoWidth) return;
+    if (draft.photos.length >= MAXP) { alert("Maximum " + MAXP + " photos per memory."); return; }
+    var vw = vid.videoWidth, vh = vid.videoHeight, ar = vid.clientWidth / vid.clientHeight, sw = vw, sh2 = vh;
+    if (vw / vh > ar) sw = vh * ar; else sh2 = vw / ar;
+    var k = Math.min(1, 720 / Math.max(sw, sh2)), c = document.createElement("canvas");
+    c.width = Math.round(sw * k); c.height = Math.round(sh2 * k);
+    c.getContext("2d").drawImage(vid, (vw - sw) / 2, (vh - sh2) / 2, sw, sh2, 0, 0, c.width, c.height);
+    draft.photos.push(c.toDataURL("image/jpeg", 0.65));
+    flash.classList.add("on"); setTimeout(function () { flash.classList.remove("on"); }, 120);
+    updCam();
+  });
+  fl.addEventListener("click", function () { facing = facing === "user" ? "environment" : "user"; startCam(); });
+  xb.addEventListener("click", function () { closeCam(); if (draft && draft.back) openForm(draft); });
+  nx.addEventListener("click", function () { closeCam(); openForm(draft); });
+  gb.addEventListener("click", function () { galIn.click(); });
+  galIn.addEventListener("change", function () {
+    var fs = Array.prototype.slice.call(galIn.files || [], 0, MAXP - draft.photos.length);
+    galIn.value = "";
+    (function next() {
+      var f = fs.shift();
+      if (!f) { if (draft.photos.length) { closeCam(); openForm(draft); } else updCam(); return; }
+      shrink(f, function (d) { if (d) draft.photos.push(d); next(); });
+    })();
+  });
   fab.addEventListener("click", function () {
     openAdd(tab === "month" ? (vm.y === t0.getFullYear() && vm.m === t0.getMonth() ? ymd(new Date()) : defDate(vm.y, vm.m)) : defDate(vy, new Date().getMonth()));
   });
@@ -339,38 +437,63 @@ try {
     r.readAsDataURL(file);
   }
 
-  function openForm(mem, photo, date) {
+  // ----- Form: banyak foto + judul + cerita + tanggal -----
+  function openForm(d) {
+    draft = d; d.back = false;
     var s = F.s; s.innerHTML = "";
-    s.appendChild(el("h2", "", mem ? "Edit memory" : "New memory"));
-    var pv = el("div", "mm-big sm"), im = el("img"); im.src = photo; pv.appendChild(im); s.appendChild(pv);
-    function field(label, node) { s.appendChild(el("label", "", label)); s.appendChild(node); return node; }
-    var ti = el("input", "capture"); ti.type = "text"; ti.placeholder = "e.g. Sunday at the park"; ti.value = mem ? mem.title || "" : "";
-    var ds = el("textarea", "capture"); ds.placeholder = "The story behind this photo..."; ds.value = mem ? mem.desc || "" : "";
-    var dt = el("input", "capture"); dt.type = "date"; dt.value = date;
-    field("Title (optional)", ti); field("Story", ds); field("Date", dt);
+    s.appendChild(el("h2", "", d.mem ? "Edit memory" : "New memory"));
+    var ti = el("input", "capture"); ti.type = "text"; ti.placeholder = "e.g. Sunday at the park"; ti.value = d.title;
+    var ds = el("textarea", "capture"); ds.placeholder = "The story behind these photos..."; ds.value = d.desc;
+    var dt = el("input", "capture"); dt.type = "date"; dt.value = d.date;
+    var strip = el("div", "mm-th mm-strip");
+    function drawStrip() {
+      strip.innerHTML = "";
+      d.photos.forEach(function (p, i) {
+        var w = el("div", "mm-sw"), b = el("div", "mm-thb"), x = el("button", "mm-rm", "✕");
+        bg(b, p); x.setAttribute("aria-label", "Remove photo");
+        x.addEventListener("click", function () { d.photos.splice(i, 1); drawStrip(); });
+        w.appendChild(b); w.appendChild(x); strip.appendChild(w);
+      });
+      if (d.photos.length < MAXP) {
+        var add = el("button", "mm-thb mm-add", "+"); add.setAttribute("aria-label", "Add photo");
+        add.addEventListener("click", function () {
+          d.title = ti.value; d.desc = ds.value; d.date = dt.value; d.back = true;
+          F.o.hidden = true; openCamera();
+        });
+        strip.appendChild(add);
+      }
+    }
+    drawStrip();
+    s.appendChild(el("label", "", "Photos (" + MAXP + " max)")); s.appendChild(strip);
+    s.appendChild(el("label", "", "Title (optional)")); s.appendChild(ti);
+    s.appendChild(el("label", "", "Story")); s.appendChild(ds);
+    s.appendChild(el("label", "", "Date")); s.appendChild(dt);
     var row = el("div", "row");
     var sv = el("button", "btn-main", "Save"), cn = el("button", "btn-main btn-soft", "Cancel");
-    cn.addEventListener("click", function () { F.o.hidden = true; });
+    cn.addEventListener("click", function () { F.o.hidden = true; draft = null; });
     sv.addEventListener("click", function () {
+      if (!d.photos.length) { alert("Add at least one photo."); return; }
       if (!dt.value) { dt.focus(); return; }
       var all = getMem(), n = Date.now();
-      if (mem) {
-        all.forEach(function (x) { if (x.id === mem.id) { x.title = ti.value.trim(); x.desc = ds.value.trim(); x.date = dt.value; } });
+      if (d.mem) {
+        all.forEach(function (x) {
+          if (x.id === d.mem.id) { x.title = ti.value.trim(); x.desc = ds.value.trim(); x.date = dt.value; x.photos = d.photos.slice(); }
+        });
       } else {
-        all.push({ id: n, title: ti.value.trim(), desc: ds.value.trim(), date: dt.value, photo: photo, created: n });
+        all.push({ id: n, title: ti.value.trim(), desc: ds.value.trim(), date: dt.value, photos: d.photos.slice(), created: n });
       }
       if (!setMem(all)) return;
-      F.o.hidden = true;
+      F.o.hidden = true; draft = null;
       vm = { y: +dt.value.slice(0, 4), m: +dt.value.slice(5, 7) - 1 }; vy = vm.y;
       render();
     });
     row.appendChild(sv); row.appendChild(cn); s.appendChild(row);
-    if (mem) {
+    if (d.mem) {
       var dl = el("button", "linkbtn mm-del", "Delete memory");
       dl.addEventListener("click", function () {
         if (!confirm("Delete this memory?")) return;
-        if (!setMem(getMem().filter(function (x) { return x.id !== mem.id; }))) return;
-        F.o.hidden = true; render();
+        if (!setMem(getMem().filter(function (x) { return x.id !== d.mem.id; }))) return;
+        F.o.hidden = true; draft = null; render();
       });
       s.appendChild(dl);
     }
