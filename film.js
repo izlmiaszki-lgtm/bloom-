@@ -332,8 +332,8 @@
     render();
   }
   function toggleFav(it) { it.fav = !it.fav; if (save()) toast(it.fav ? "Added to Favorites ♥" : "Removed from Favorites"); render(); }
-  function delItem(it, done) {
-    if (!confirm('Delete "' + it.title + '"? This cannot be undone.')) return false;
+  async function delItem(it, done) {
+    if (!(await bloomConfirm('Film "' + it.title + '" akan dihapus permanen dari library.', { title: "Hapus film?" }))) return false;
     S.items = S.items.filter(function (x) { return x.id !== it.id; });
     S.cols.forEach(function (c) { if (c.order) c.order = c.order.filter(function (id) { return id !== it.id; }); });
     delete P[it.id];
@@ -342,8 +342,8 @@
     render();
     return true;
   }
-  function delCol(c, done) {
-    if (!confirm('Delete collection "' + c.name + '"? Your films will stay in the library.')) return false;
+  async function delCol(c, done) {
+    if (!(await bloomConfirm('Koleksi "' + c.name + '" akan dihapus. Film di dalamnya tetap tersimpan di library.', { title: "Hapus koleksi?" }))) return false;
     S.items.forEach(function (i) { i.cols = (i.cols || []).filter(function (id) { return id !== c.id; }); });
     S.cols = S.cols.filter(function (x) { return x.id !== c.id; });
     delete P["c" + c.id];
@@ -372,7 +372,7 @@
       var e = el("button", "ff-btn soft", "Edit");
       e.addEventListener("click", function () { close(); openForm(it); });
       var d = el("button", "ff-btn dng", "Delete");
-      d.addEventListener("click", function () { close(); delItem(it); });
+      d.addEventListener("click", async function () { close(); await delItem(it); });
       a.appendChild(f); a.appendChild(e); a.appendChild(d); s.appendChild(a);
     });
   }
@@ -454,7 +454,7 @@
       a.appendChild(ed); a.appendChild(cs); s.appendChild(a);
       var a2 = el("div", "ff-acts");
       var fv = el("button", "ff-btn soft", it.fav ? "♥ In Favorites" : "♡ Add to Favorites"); fv.addEventListener("click", function () { close(); toggleFav(it); });
-      var dl = el("button", "ff-btn dng", "Delete Film"); dl.addEventListener("click", function () { delItem(it, close); });
+      var dl = el("button", "ff-btn dng", "Delete Film"); dl.addEventListener("click", async function () { await delItem(it, close); });
       a2.appendChild(fv); a2.appendChild(dl); s.appendChild(a2);
       var cl = el("button", "ff-btn soft", "Close"); cl.style.cssText = "width:100%;margin-top:8px"; cl.addEventListener("click", close); s.appendChild(cl);
     });
@@ -771,7 +771,7 @@
         s.appendChild(el("h2", "", c.name));
         var a = el("div", "ff-acts");
         var e = el("button", "ff-btn soft", "Edit"); e.addEventListener("click", function () { close(); openColForm(c); });
-        var d = el("button", "ff-btn dng", "Delete"); d.addEventListener("click", function () { delCol(c, close); });
+        var d = el("button", "ff-btn dng", "Delete"); d.addEventListener("click", async function () { await delCol(c, close); });
         a.appendChild(e); a.appendChild(d); s.appendChild(a);
       });
     });
