@@ -40,29 +40,22 @@
     try { localStorage.setItem(SENT_KEY, JSON.stringify(value)); } catch (e) {}
   }
   function ensureReminderControl() {
-    var page = document.getElementById("page-plan");
-    if (!page || document.getElementById("plan-reminder-control")) return;
-    var subtitle = page.querySelector(".subtitle");
-    if (!subtitle) return;
-    var wrap = document.createElement("div");
-    wrap.id = "plan-reminder-control";
-    wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px;padding:11px 13px;border:1px solid var(--line,#e8e2f0);border-radius:14px;background:var(--card,#fff)";
-    var copy = document.createElement("div");
-    copy.style.cssText = "min-width:0;font-size:.78rem;line-height:1.4";
-    var heading = document.createElement("strong"); heading.textContent = "Task reminders";
-    var detail = document.createElement("div"); detail.id = "plan-reminder-status"; detail.className = "small";
-    detail.textContent = "Get notified when a scheduled task is due.";
-    copy.appendChild(heading); copy.appendChild(detail);
-    var button = document.createElement("button"); button.type = "button"; button.className = "linkbtn"; button.id = "plan-reminder-enable"; button.textContent = "Enable";
+    var button = document.getElementById("plan-reminder-enable");
+    if (!button || button.dataset.bound === "1") return;
+    button.dataset.bound = "1";
     button.addEventListener("click", function () {
       button.disabled = true;
       requestPermission().then(function (p) {
         updateReminderControl();
-        if (p === "granted") show("Bloom reminders enabled", "You'll be reminded about tasks that have a scheduled time.", { tag: "bloom-reminders-enabled" });
+        if (p === "granted") {
+          show("Bloom reminders enabled", "You'll be reminded about tasks that have a scheduled time.", { tag: "bloom-reminders-enabled" });
+          checkPlanReminders();
+        }
+      }).catch(function () {
+        var detail = document.getElementById("plan-reminder-status");
+        if (detail) detail.textContent = "Could not request permission. Check your browser notification settings.";
       }).finally(function () { button.disabled = false; });
     });
-    wrap.appendChild(copy); wrap.appendChild(button); subtitle.insertAdjacentElement("afterend", wrap);
-    updateReminderControl();
   }
   function updateReminderControl() {
     var button = document.getElementById("plan-reminder-enable");
