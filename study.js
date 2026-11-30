@@ -677,7 +677,7 @@
         h("button", { class: "st-btn sm soft", disabled: i === 0, "aria-label": "Move up", onclick: function (e) { e.stopPropagation(); moveOrder(list, i, -1); } }, "▲"),
         h("button", { class: "st-btn sm soft", disabled: i === list.length - 1, "aria-label": "Move down", onclick: function (e) { e.stopPropagation(); moveOrder(list, i, 1); } }, "▼"),
         h("button", { class: "st-btn sm soft", onclick: function (e) { e.stopPropagation(); subjectForm(s); } }, "✎ Edit"),
-        h("button", { class: "st-btn sm danger", onclick: function (e) { e.stopPropagation(); deleteSubject(s); } }, "🗑")
+        h("button", { class: "st-btn sm danger", onclick: async function (e) { e.stopPropagation(); await deleteSubject(s); } }, "🗑")
       ]);
       box.appendChild(acts);
     }
@@ -760,9 +760,9 @@
     m = modal(edit ? "Edit subject" : "New subject", body);
     setTimeout(function () { name.focus(); }, 50);
   }
-  function deleteSubject(s) {
+  async function deleteSubject(s) {
     var nc = chaptersOf(s.id).length, nk = cardsOfSubject(s.id).length;
-    if (!confirm("Delete “" + s.name + "”?\n\nThis also deletes its " + plural(nc, "chapter") + " and " + plural(nk, "flashcard") + ". Your study history is kept.")) return;
+    if (!(await bloomConfirm("Subject ini beserta " + plural(nc, "chapter") + " dan " + plural(nk, "flashcard") + " akan dihapus. Riwayat belajarmu tetap tersimpan.", { title: "Hapus subject?" }))) return;
     D.cards = D.cards.filter(function (c) { return c.subjectId !== s.id; });
     D.chapters = D.chapters.filter(function (c) { return c.subjectId !== s.id; });
     D.subjects = D.subjects.filter(function (x) { return x.id !== s.id; });
@@ -810,12 +810,12 @@
           h("button", { class: "st-btn sm soft", disabled: i === 0, "aria-label": "Move up", onclick: function (e) { e.stopPropagation(); moveOrder(chs, i, -1); } }, "▲"),
           h("button", { class: "st-btn sm soft", disabled: i === chs.length - 1, "aria-label": "Move down", onclick: function (e) { e.stopPropagation(); moveOrder(chs, i, 1); } }, "▼"),
           h("button", { class: "st-btn sm soft", onclick: function (e) { e.stopPropagation(); chapterForm(s, c); } }, "✎ Edit"),
-          h("button", { class: "st-btn sm danger", onclick: function (e) { e.stopPropagation(); deleteChapter(c); } }, "🗑")
+          h("button", { class: "st-btn sm danger", onclick: async function (e) { e.stopPropagation(); await deleteChapter(c); } }, "🗑")
         ])
       ]);
       el.appendChild(box);
     });
-    el.appendChild(h("button", { class: "st-btn danger full", style: "margin-top:8px", onclick: function () { deleteSubject(s); } }, "Delete subject"));
+    el.appendChild(h("button", { class: "st-btn danger full", style: "margin-top:8px", onclick: async function () { await deleteSubject(s); } }, "Delete subject"));
   };
   function studyIntervalsFor(sid) {
     var iv = [];
@@ -849,9 +849,9 @@
     m = modal(edit ? "Edit chapter" : "New chapter", body);
     setTimeout(function () { name.focus(); }, 50);
   }
-  function deleteChapter(c) {
+  async function deleteChapter(c) {
     var n = cardsOfChapter(c.id).length;
-    if (!confirm("Delete “" + chLabel(c) + "”?\n\nIts " + plural(n, "flashcard") + " will be deleted too. The subject stays. Your study history is kept.")) return;
+    if (!(await bloomConfirm("Chapter ini beserta " + plural(n, "flashcard") + " akan dihapus. Subject dan riwayat belajarmu tetap tersimpan.", { title: "Hapus chapter?" }))) return;
     D.cards = D.cards.filter(function (k) { return k.chapterId !== c.id; });
     D.chapters = D.chapters.filter(function (x) { return x.id !== c.id; });
     if (D.timer && D.timer.chapterId === c.id) D.timer.chapterId = "";
@@ -880,7 +880,7 @@
       h("button", { class: "st-btn mint", disabled: !cs.length, onclick: function () { startFlash(c.subjectId, [c.id], cardsForReview(c.subjectId, [c.id], true, true)); } }, "🗂️ Study Flashcards"),
       h("button", { class: "st-btn sky", onclick: function () { qset = { subjectId: c.subjectId, chapterIds: [c.id] }; nav.tab = "quiz"; nav.stack = []; render(); } }, "📝 Test This Chapter"),
       h("button", { class: "st-btn soft", onclick: function () { chapterForm(s, c); } }, "✎ Edit chapter"),
-      h("button", { class: "st-btn danger", onclick: function () { deleteChapter(c); } }, "🗑 Delete chapter")
+      h("button", { class: "st-btn danger", onclick: async function () { await deleteChapter(c); } }, "🗑 Delete chapter")
     ]));
     el.appendChild(h("div", { class: "st-sec" }, h("h2", { text: "Flashcards" })));
     var q = v.q || "";
@@ -907,7 +907,7 @@
           h("button", { class: "st-btn sm soft", onclick: function () { cardForm(k); } }, "✎"),
           h("button", { class: "st-btn sm soft", "aria-label": "Duplicate", onclick: function () { dupCard(k); } }, "⧉"),
           h("button", { class: "st-btn sm soft", "aria-label": "Move", onclick: function () { moveCardForm(k); } }, "➜"),
-          h("button", { class: "st-btn sm danger", "aria-label": "Delete", onclick: function () { if (confirm("Delete this flashcard?")) { D.cards = D.cards.filter(function (x) { return x.id !== k.id; }); save(); toast("Flashcard deleted"); render(true); } } }, "🗑")
+          h("button", { class: "st-btn sm danger", "aria-label": "Delete", onclick: async function () { if (await bloomConfirm("Flashcard ini akan dihapus.", { title: "Hapus flashcard?" })) { D.cards = D.cards.filter(function (x) { return x.id !== k.id; }); save(); toast("Flashcard deleted"); render(true); } } }, "🗑")
         ])
       ])
     ]);
