@@ -1,4 +1,4 @@
-const CACHE = "bloom-v27";
+const CACHE = "bloom-v28";
 const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "film.js", "money.js", "books.js", "study.js", "myself.js", "backup.js", "goals.js", "mascot.js", "manifest.json"];
 
 self.addEventListener("install", function (e) {
