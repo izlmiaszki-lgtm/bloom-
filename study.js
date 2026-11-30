@@ -257,15 +257,8 @@
     toast(msg);
     beep();
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
-    if (D.settings.notify && window.Notification && Notification.permission === "granted") {
-      try {
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-          navigator.serviceWorker.getRegistration().then(function (r) {
-            if (r && r.showNotification) r.showNotification("Bloom Study", { body: msg, icon: "icon-192.png" });
-            else new Notification("Bloom Study", { body: msg });
-          });
-        } else new Notification("Bloom Study", { body: msg });
-      } catch (e) {}
+    if (D.settings.notify && window.BloomNotify) {
+      window.BloomNotify.show("Bloom Study", msg, { tag: "bloom-study-timer" });
     }
   }
 
@@ -1495,9 +1488,11 @@
       var b = h("button", { class: "st-box" + (on ? " on" : ""), "aria-label": label, onclick: function () {
         if (key === "notify" && !s.notify) {
           s.notify = true;
-          if (window.Notification && Notification.permission === "default") Notification.requestPermission().then(function (p) { if (p !== "granted") { s.notify = false; toast("Notifications are blocked in browser settings"); } save(); render(true); });
-          else if (window.Notification && Notification.permission === "denied") { s.notify = false; toast("Notifications are blocked in browser settings"); }
-          else if (!window.Notification) { s.notify = false; toast("This browser has no notifications"); }
+          if (window.BloomNotify) window.BloomNotify.requestPermission().then(function (p) {
+            if (p !== "granted") { s.notify = false; toast(p === "unsupported" ? "This browser has no notifications" : "Notifications are blocked in browser settings"); }
+            save(); render(true);
+          });
+          else { s.notify = false; toast("Notification service is unavailable"); }
         } else s[key] = !s[key];
         save(); render(true);
       } }, on ? "✓" : "");
