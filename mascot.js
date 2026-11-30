@@ -72,7 +72,25 @@
     @keyframes mc-tw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
     @keyframes mc-zz { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -14px); } }
 
-    @media (prefers-reduced-motion: reduce) { .mc * { animation: none !important; } }
+    /* Welcome overlay: memakai SVG maskot Bloom yang sama, tanpa mengganti desain */
+    .mc-welcome-screen {
+      position: fixed; inset: 0; z-index: 9998; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; background: var(--bg, #FFF9FC);
+      opacity: 1; transition: opacity .35s ease;
+      pointer-events: none;
+    }
+    .mc-welcome-screen.is-leaving { opacity: 0; }
+    .mc-welcome-screen .mc-wrap { width: 132px; height: 132px; cursor: default; }
+    .mc-welcome-screen .mc { animation: mc-welcome-pop .55s cubic-bezier(.2,.8,.2,1) both; }
+    .mc-welcome-screen .mc-idle .arm-r { animation: mc-welcome-wave .42s ease-in-out infinite alternate; }
+    .mc-welcome-text { color: var(--text, #4A3550); font-weight: 700; font-size: 1.05rem; }
+    @keyframes mc-welcome-pop { from { opacity: 0; transform: translateY(16px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes mc-welcome-wave { from { transform: rotate(-105deg); } to { transform: rotate(-150deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .mc * { animation: none !important; }
+      .mc-welcome-screen { transition: none; }
+    }
   `;
   var styleEl = document.createElement("style");
   styleEl.textContent = css;
@@ -221,8 +239,23 @@
     input.focus();
   }
 
+  // ===== Sapaan saat aplikasi dibuka (menggunakan SVG maskot asli di atas) =====
+  function showWelcome() {
+    if (!document.body || document.querySelector(".mc-welcome-screen")) return;
+    var screen = document.createElement("div");
+    screen.className = "mc-welcome-screen";
+    screen.setAttribute("aria-label", "Bloom menyapa");
+    screen.innerHTML = '<div class="mc-wrap">' + SVG + '</div><div class="mc-welcome-text">Hi! Welcome back ♡</div>';
+    document.body.appendChild(screen);
+    window.setTimeout(function () {
+      screen.classList.add("is-leaving");
+      window.setTimeout(function () { if (screen.parentNode) screen.parentNode.removeChild(screen); }, 400);
+    }, 1750);
+  }
+
   // ===== Mulai =====
   function init() {
+    showWelcome();
     // klik lewat delegation, jadi tetap jalan kalau elemen diganti
     document.addEventListener("click", function (e) {
       if (e.target.closest(".mc-wrap")) cheer();
