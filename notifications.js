@@ -44,17 +44,37 @@
     if (!button || button.dataset.bound === "1") return;
     button.dataset.bound = "1";
     button.addEventListener("click", function () {
+      // Always recover the button, even if the browser throws synchronously
+      // while opening the notification permission prompt.
       button.disabled = true;
-      requestPermission().then(function (p) {
+      var detail = document.getElementById("plan-reminder-status");
+      if (!window.isSecureContext) {
+        if (detail) detail.textContent = "Notifications require a secure HTTPS connection. Open Bloom from its GitHub Pages address.";
+        button.disabled = false;
+        return;
+      }
+      Promise.resolve().then(function () {
+        return requestPermission();
+      }).then(function (p) {
         updateReminderControl();
         if (p === "granted") {
           show("Bloom reminders enabled", "You'll be reminded about tasks that have a scheduled time.", { tag: "bloom-reminders-enabled" });
           checkPlanReminders();
+        } else if (p === "denied") {
+          if (detail) detail.textContent = "Notifications are blocked. Allow them in Android app/site settings, then reopen Bloom.";
+        } else if (p === "unsupported") {
+          if (detail) detail.textContent = "This browser does not support web notifications. Try opening Bloom in Chrome.";
+        } else {
+          if (detail) detail.textContent = "Permission was not granted. Check the browser notification prompt or site settings.";
         }
-      }).catch(function () {
-        var detail = document.getElementById("plan-reminder-status");
-        if (detail) detail.textContent = "Could not request permission. Check your browser notification settings.";
-      }).finally(function () { button.disabled = false; });
+      }).catch(function (err) {
+        if (detail) detail.textContent = "Could not enable notifications: " + (err && err.message ? err.message : "browser error") + ". Check Android/browser notification settings.";
+        button.disabled = false;
+      }).then(function () {
+        // updateReminderControl may intentionally disable the button for
+        // granted/denied states; otherwise keep it usable for another try.
+        if (permission() !== "granted" && permission() !== "denied" && button.isConnected) button.disabled = false;
+      });
     });
   }
   function updateReminderControl() {
