@@ -966,7 +966,7 @@ try {
         im.src = LIB[id]; im.alt = ""; b.appendChild(im);
         b.addEventListener("click", function () { addDeco({ t: "l", k: id, w: 30, x: 30, y: 25, r: 0 }); });
         x.setAttribute("aria-label", "Delete sticker");
-        x.addEventListener("click", function () { if (confirm("Delete this sticker from your library?")) libDel(id, drawStickers); });
+        x.addEventListener("click", async function () { if (await bloomConfirm("Stiker ini akan dihapus dari library.", { title: "Hapus stiker?" })) libDel(id, drawStickers); });
         w.appendChild(b); w.appendChild(x); scGrid.appendChild(w);
       });
       if (!LIBIDS.length) scGrid.appendChild(el("p", "mm-tip mm-span", "Tap ＋ and pick images saved from Pinterest. Crop one sticker, tap its background to erase it, then save."));
@@ -1399,8 +1399,8 @@ try {
     row.appendChild(sv); row.appendChild(cn); s.appendChild(row);
     if (d.mem) {
       var dl = el("button", "linkbtn mm-del", "Delete memory");
-      dl.addEventListener("click", function () {
-        if (!confirm("Delete this memory?")) return;
+      dl.addEventListener("click", async function () {
+        if (!(await bloomConfirm("Kenangan ini akan dihapus beserta data yang tersimpan di dalamnya.", { title: "Hapus kenangan?" }))) return;
         if (!setMem(getMem().filter(function (x) { return x.id !== d.mem.id; }))) return;
         F.o.hidden = true; draft = null; render();
       });
