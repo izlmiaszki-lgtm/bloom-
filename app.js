@@ -128,6 +128,27 @@ function repLabel(t) {
   }
   return "";
 }
+// Shared Bloom confirmation dialog (replaces browser-native confirm for destructive actions).
+window.bloomConfirm = function (message, opts) {
+  opts = opts || {};
+  return new Promise(function (resolve) {
+    var old = document.getElementById("bloom-confirm");
+    if (old) old.remove();
+    var overlay = document.createElement("div"); overlay.id = "bloom-confirm"; overlay.className = "bc-overlay";
+    overlay.innerHTML = '<div class="bc-card" role="dialog" aria-modal="true" aria-labelledby="bc-title" aria-describedby="bc-message"><h2 id="bc-title"></h2><p id="bc-message"></p><div class="bc-actions"><button type="button" class="bc-cancel">Batal</button><button type="button" class="bc-ok">' + (opts.confirmText || "Hapus") + '</button></div></div>';
+    overlay.querySelector("#bc-title").textContent = opts.title || "Konfirmasi";
+    overlay.querySelector("#bc-message").textContent = message || "Apakah kamu yakin ingin melanjutkan?";
+    document.body.appendChild(overlay);
+    var settled = false;
+    function finish(value) { if (settled) return; settled = true; document.removeEventListener("keydown", key); overlay.remove(); resolve(value); }
+    function key(e) { if (e.key === "Escape") finish(false); if (e.key === "Enter") finish(true); }
+    overlay.querySelector(".bc-cancel").addEventListener("click", function () { finish(false); });
+    overlay.querySelector(".bc-ok").addEventListener("click", function () { finish(true); });
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) finish(false); });
+    document.addEventListener("keydown", key); overlay.querySelector(".bc-cancel").focus();
+  });
+};
+
 function sortTasks(list) {
   return list.slice().sort(function (a, b) {
     if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
@@ -153,40 +174,12 @@ function toggleTask(id, ds) {
   setTasks(all);
   renderAll();
 }
-function deleteTask(id) {
+async function deleteTask(id) {
   var cur = getTasks().filter(function (x) { return x.id === id; })[0];
-  if (!cur) return;
-  if (isRep(cur)) {
-    openRepeatDeleteConfirm(id);
-    return;
-  }
-  removeTask(id);
-}
-function removeTask(id) {
+  if (cur && isRep(cur) && !(await bloomConfirm("Tugas berulang ini akan dihapus dari seluruh hari.", { title: "Hapus tugas berulang?" }))) return;
   setTasks(getTasks().filter(function (x) { return x.id !== id; }));
   renderAll();
 }
-var pendingRepeatDeleteId = null;
-function openRepeatDeleteConfirm(id) {
-  pendingRepeatDeleteId = id;
-  $("#repeat-delete-overlay").hidden = false;
-  $("#repeat-delete-cancel").focus();
-}
-function closeRepeatDeleteConfirm() {
-  $("#repeat-delete-overlay").hidden = true;
-  pendingRepeatDeleteId = null;
-}
-$("#repeat-delete-cancel").addEventListener("click", closeRepeatDeleteConfirm);
-$("#repeat-delete-confirm").addEventListener("click", function () {
-  if (pendingRepeatDeleteId !== null) removeTask(pendingRepeatDeleteId);
-  closeRepeatDeleteConfirm();
-});
-$("#repeat-delete-overlay").addEventListener("click", function (e) {
-  if (e.target === this) closeRepeatDeleteConfirm();
-});
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape" && !$("#repeat-delete-overlay").hidden) closeRepeatDeleteConfirm();
-});
 
 function taskRow(t, full, ds) {
   ds = ds || todayStr;
