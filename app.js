@@ -418,7 +418,11 @@ var REP_OPTS = [["none", "No repeat"], ["daily", "Every day"], ["weekly", "Certa
   var row = $("#overlay .row"), box = row.parentNode;
   function lab(t) { var l = document.createElement("label"); l.id = "f-lab-" + t.toLowerCase().replace(/\W+/g, ""); l.textContent = t; return l; }
   var time = document.createElement("input");
-  time.id = "f-time"; time.type = "time"; time.className = "capture";
+  time.id = "f-time"; time.type = "time"; time.className = "capture"; time.hidden = true;
+  var timeButton = document.createElement("button");
+  timeButton.type = "button"; timeButton.id = "f-time-open"; timeButton.className = "capture time-open";
+  timeButton.textContent = "Pilih waktu (opsional)";
+  timeButton.setAttribute("aria-haspopup", "dialog");
   var rep = document.createElement("div"); rep.className = "chips"; rep.id = "f-rep";
   REP_OPTS.forEach(function (o) {
     var c = document.createElement("button");
@@ -440,7 +444,80 @@ var REP_OPTS = [["none", "No repeat"], ["daily", "Every day"], ["weekly", "Certa
   var uLab = lab("Repeat until (optional)"); uLab.id = "f-lab-until";
   var until = document.createElement("input");
   until.id = "f-until"; until.type = "date"; until.className = "capture";
-  [lab("Time (optional)"), time, lab("Repeat"), rep, days, uLab, until].forEach(function (n) { box.insertBefore(n, row); });
+  [lab("Time (optional)"), timeButton, time, lab("Repeat"), rep, days, uLab, until].forEach(function (n) { box.insertBefore(n, row); });
+})();
+
+// ===== Bloom-style time picker (keeps the original HH:MM value for reminders) =====
+(function buildTimePicker() {
+  var selectedHour = 0, selectedMinute = 0, pickerValue = "";
+  var overlay = document.createElement("div");
+  overlay.className = "bt-overlay"; overlay.id = "bloom-time-picker"; overlay.hidden = true;
+  overlay.innerHTML = '<section class="bt-card" role="dialog" aria-modal="true" aria-labelledby="bt-title">' +
+    '<div class="bt-kicker">BLOOM PLANNER</div><h2 id="bt-title">Choose a time</h2>' +
+    '<p class="bt-subtitle">Atur jam pengingat tugasmu</p>' +
+    '<div class="bt-preview"><span id="bt-preview-hour">--</span><i>:</i><span id="bt-preview-minute">--</span><small>24-hour</small></div>' +
+    '<div class="bt-columns"><div class="bt-column-wrap"><label>JAM</label><div class="bt-options" id="bt-hours"></div></div>' +
+    '<div class="bt-colon">:</div><div class="bt-column-wrap"><label>MENIT</label><div class="bt-options" id="bt-minutes"></div></div></div>' +
+    '<div class="bt-actions"><button type="button" class="bt-cancel" id="bt-cancel">Cancel</button><button type="button" class="bt-save" id="bt-save">Save time</button></div>' +
+    '</section>';
+  document.body.appendChild(overlay);
+  var hourList = overlay.querySelector("#bt-hours"), minuteList = overlay.querySelector("#bt-minutes");
+  function padTime(n) { return String(n).padStart(2, "0"); }
+  function updatePreview() {
+    overlay.querySelector("#bt-preview-hour").textContent = padTime(selectedHour);
+    overlay.querySelector("#bt-preview-minute").textContent = padTime(selectedMinute);
+  }
+  function makeOptions(container, max, kind) {
+    container.innerHTML = "";
+    for (var n = 0; n < max; n++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "bt-option"; b.textContent = padTime(n); b.dataset.value = n;
+      b.addEventListener("click", function () {
+        var value = +this.dataset.value;
+        if (kind === "hour") selectedHour = value; else selectedMinute = value;
+        updatePreview(); renderOptions();
+      });
+      container.appendChild(b);
+    }
+  }
+  function centerSelected(container, value) {
+    var active = container.querySelector('.bt-option[data-value="' + value + '"]');
+    if (active) active.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function renderOptions() {
+    hourList.querySelectorAll(".bt-option").forEach(function (b) { b.classList.toggle("active", +b.dataset.value === selectedHour); });
+    minuteList.querySelectorAll(".bt-option").forEach(function (b) { b.classList.toggle("active", +b.dataset.value === selectedMinute); });
+  }
+  makeOptions(hourList, 24, "hour"); makeOptions(minuteList, 60, "minute");
+  function openPicker() {
+    pickerValue = $("#f-time").value || "";
+    if (pickerValue) {
+      var parts = pickerValue.split(":"); selectedHour = +parts[0]; selectedMinute = +parts[1];
+    } else {
+      var now = new Date(); selectedHour = now.getHours(); selectedMinute = Math.round(now.getMinutes() / 5) * 5;
+      if (selectedMinute >= 60) { selectedMinute = 0; selectedHour = (selectedHour + 1) % 24; }
+    }
+    updatePreview(); renderOptions();
+    overlay.hidden = false;
+    requestAnimationFrame(function () { centerSelected(hourList, selectedHour); centerSelected(minuteList, selectedMinute); });
+  }
+  function closePicker() { overlay.hidden = true; }
+  $("#f-time-open").addEventListener("click", openPicker);
+  overlay.querySelector("#bt-cancel").addEventListener("click", closePicker);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closePicker(); });
+  overlay.querySelector("#bt-save").addEventListener("click", function () {
+    var value = padTime(selectedHour) + ":" + padTime(selectedMinute);
+    $("#f-time").value = value;
+    $("#f-time-open").textContent = value + "  ·  Ubah waktu";
+    closePicker();
+  });
+  window.bloomTimePickerReset = function () {
+    $("#f-time-open").textContent = "Pilih waktu (opsional)";
+  };
+  window.bloomTimePickerSync = function () {
+    var value = $("#f-time").value;
+    $("#f-time-open").textContent = value ? value + "  ·  Ubah waktu" : "Pilih waktu (opsional)";
+  };
 })();
 function renderRepeat() {
   document.querySelectorAll("#f-rep .chip").forEach(function (c) { c.classList.toggle("active", c.dataset.r === chosenRep); });
@@ -466,6 +543,7 @@ function openSheet() {
   $("#f-date").value = def;
   $("#f-est").value = "";
   $("#f-time").value = "";
+  if (window.bloomTimePickerReset) window.bloomTimePickerReset();
   $("#f-until").value = "";
   chosenCat = "other"; chosenRep = "none"; chosenDays = [];
   showSheet("New task");
@@ -476,6 +554,7 @@ function openEdit(t) {
   $("#f-date").value = t.date || "";
   $("#f-est").value = t.est || "";
   $("#f-time").value = t.time || "";
+  if (window.bloomTimePickerSync) window.bloomTimePickerSync();
   $("#f-until").value = t.until || "";
   chosenCat = t.cat || "other"; chosenRep = t.repeat || "none"; chosenDays = (t.days || []).slice();
   showSheet("Edit task");
