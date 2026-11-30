@@ -125,7 +125,7 @@
         '<input id="m-name" placeholder="Note (optional)" value="' + E(t.name) + '">' +
         '<input id="m-date" type="date" value="' + E(t.date) + '">' + btns(!!t0), {
         ty: function (b) { snap(); t.type = b.dataset.v; t.cat = ""; draw(); },
-        del: function () { if (confirm("Delete this transaction?")) { D.tx = D.tx.filter(function (x) { return x.id !== t0.id; }); O.hidden = true; commit(); } },
+        del: async function () { if (await bloomConfirm("Transaksi ini akan dihapus dari riwayat keuanganmu.", { title: "Hapus transaksi?" })) { D.tx = D.tx.filter(function (x) { return x.id !== t0.id; }); O.hidden = true; commit(); } },
         save: function () {
           snap();
           var a = Math.round(+t.amt);
@@ -158,7 +158,7 @@
     sheet("<h2>" + (b0 ? "Edit" : "New") + " budget</h2>" +
       '<select id="b-cat"' + (b0 ? " disabled" : "") + ">" + opts(CO.filter(function (c) { return b0 || !D.budgets.some(function (b) { return b.cat === c[0]; }); }), b0 && b0.cat) + "</select>" +
       '<input id="b-lim" type="number" inputmode="numeric" min="1" placeholder="Limit per month (Rp)" value="' + (b0 ? b0.limit : "") + '">' + btns(!!b0), {
-      del: function () { if (confirm("Delete this budget?")) { D.budgets = D.budgets.filter(function (x) { return x.id !== b0.id; }); O.hidden = true; commit(); } },
+      del: async function () { if (await bloomConfirm("Anggaran ini akan dihapus.", { title: "Hapus anggaran?" })) { D.budgets = D.budgets.filter(function (x) { return x.id !== b0.id; }); O.hidden = true; commit(); } },
       save: function () {
         var l = Math.round(+V("b-lim")); if (!(l > 0)) return toast("Enter a limit above Rp0");
         if (b0) D.budgets.forEach(function (x) { if (x.id === b0.id) x.limit = l; }); else D.budgets.push({ id: Date.now(), cat: V("b-cat"), limit: l });
@@ -170,7 +170,7 @@
     sheet("<h2>" + (g0 ? "Edit" : "New") + " savings goal</h2>" +
       '<input id="g-name" placeholder="What are you saving for?" value="' + E(g0 ? g0.name : "") + '"><input id="g-em" maxlength="4" placeholder="Emoji" value="' + E(g0 ? g0.emoji : "🐷") + '">' +
       '<input id="g-tgt" type="number" inputmode="numeric" min="1" placeholder="Target (Rp)" value="' + (g0 ? g0.target : "") + '">' + btns(!!g0), {
-      del: function () { if (confirm("Delete this goal?")) { D.goals = D.goals.filter(function (x) { return x.id !== g0.id; }); O.hidden = true; commit(); } },
+      del: async function () { if (await bloomConfirm("Target tabungan ini akan dihapus.", { title: "Hapus target tabungan?" })) { D.goals = D.goals.filter(function (x) { return x.id !== g0.id; }); O.hidden = true; commit(); } },
       save: function () {
         var n = V("g-name").trim(), tg = Math.round(+V("g-tgt"));
         if (!n) return toast("Give your goal a name"); if (!(tg > 0)) return toast("Enter a target above Rp0");
@@ -267,9 +267,9 @@
     start: function () { startSheet(); },
     qin: function () { txSheet(null, "in"); }, qout: function () { txSheet(null, "out"); },
     ftype: function (b) { F.type = b.dataset.v; render(); },
-    edit: function (b, id) {
+    edit: async function (b, id) {
       var t = find(D.tx, id); if (!t) return;
-      if (t.type === "tr") { if (confirm("This is an old wallet transfer. Delete it?")) { D.tx = D.tx.filter(function (x) { return x.id !== id; }); commit(); } } else txSheet(t);
+      if (t.type === "tr") { if (await bloomConfirm("Transfer saldo ini akan dihapus.", { title: "Hapus transfer?" })) { D.tx = D.tx.filter(function (x) { return x.id !== id; }); commit(); } } else txSheet(t);
     },
     addbd: function () { if (D.budgets.length >= CO.length) return toast("Every category already has a budget"); bdSheet(); },
     editbd: function (b, id) { bdSheet(find(D.budgets, id)); },
