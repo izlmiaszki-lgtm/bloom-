@@ -1,5 +1,5 @@
-const CACHE = "bloom-v28";
-const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "film.js", "money.js", "books.js", "study.js", "myself.js", "backup.js", "goals.js", "mascot.js", "manifest.json"];
+const CACHE = "bloom-v29";
+const FILES = ["./", "index.html", "style.css", "app.js", "categories.js", "notes.js", "memory.js", "film.js", "money.js", "books.js", "study.js", "myself.js", "backup.js", "goals.js", "mascot.js", "notifications.js", "manifest.json", "bloom-app-icon-192.png", "bloom-app-icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -35,4 +35,17 @@ self.addEventListener("fetch", function (e) {
         return caches.match(e.request).then(function (r) { return r || caches.match("./"); });
       })
   );
+});
+
+
+// Tapping a Bloom notification returns to the app.
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clients) {
+    for (var i = 0; i < clients.length; i++) {
+      if ("focus" in clients[i]) return clients[i].focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(target);
+  }));
 });
