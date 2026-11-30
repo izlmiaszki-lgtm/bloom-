@@ -222,3 +222,30 @@ body .nt-sheet, body .hk-sheet { border: 2.5px solid var(--ink); border-bottom: 
 .bc-actions .bc-ok { background: var(--high); color: #241523; }
 .bc-actions button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 @keyframes bc-fade { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* ===== Bloom-style task time picker ===== */
+.time-open { display: flex; align-items: center; justify-content: space-between; min-height: 46px; text-align: left; cursor: pointer; }
+.time-open::after { content: "⌄"; color: var(--primary); font-size: 1.15rem; font-weight: 900; }
+.bt-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(39, 27, 53, .58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.bt-card { width: 100%; max-width: 370px; max-height: min(88vh, 680px); overflow: hidden; padding: 20px 18px 16px; border: 2.5px solid var(--ink); border-radius: 25px; background: var(--surface); color: var(--text); box-shadow: 0 6px 0 var(--ink); animation: bt-pop .18s ease-out; }
+.bt-kicker { color: var(--primary); font: 800 .68rem "Nunito", sans-serif; letter-spacing: .16em; text-align: center; }
+.bt-card h2 { margin: 4px 0 0; text-align: center; font: 700 1.45rem "Fredoka", "Nunito", sans-serif; }
+.bt-subtitle { margin: 2px 0 14px; color: var(--text-2); text-align: center; font-size: .82rem; }
+.bt-preview { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 auto 15px; padding: 10px 14px; width: min(100%, 230px); border: 2px solid var(--ink); border-radius: 17px; background: var(--pink); color: var(--on); box-shadow: 0 3px 0 var(--ink); font: 700 2.35rem/1 "Fredoka", sans-serif; }
+.bt-preview i { font-style: normal; opacity: .65; transform: translateY(-2px); }
+.bt-preview small { align-self: flex-end; margin: 0 0 3px 7px; font: 800 .55rem "Nunito", sans-serif; letter-spacing: .05em; }
+.bt-columns { display: grid; grid-template-columns: 1fr 14px 1fr; align-items: center; gap: 8px; }
+.bt-column-wrap { min-width: 0; }
+.bt-column-wrap label { display: block; margin: 0 0 6px; color: var(--text-2); text-align: center; font: 900 .7rem "Nunito", sans-serif; letter-spacing: .12em; }
+.bt-options { height: 174px; overflow-y: auto; overscroll-behavior: contain; padding: 61px 7px; border: 2px solid var(--ink); border-radius: 16px; background: var(--light-sage); scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+.bt-option { display: block; width: 100%; min-height: 38px; margin: 1px 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font: 700 1rem "Fredoka", sans-serif; }
+.bt-option.active { background: var(--primary); color: #fff; box-shadow: 0 2px 0 var(--ink); }
+.bt-colon { padding-top: 19px; color: var(--primary); text-align: center; font: 800 1.5rem "Fredoka", sans-serif; }
+.bt-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 17px; }
+.bt-actions button { min-height: 43px; padding: 8px 17px; border: 2.5px solid var(--ink); border-radius: 13px; font: 800 .9rem "Nunito", sans-serif; box-shadow: 0 2px 0 var(--ink); }
+.bt-cancel { background: var(--surface); color: var(--text); }
+.bt-save { background: var(--peach); color: var(--on); }
+.bt-actions button:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+@keyframes bt-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 360px) { .bt-card { padding: 17px 13px 13px; } .bt-options { height: 155px; padding-top: 51px; padding-bottom: 51px; } }
