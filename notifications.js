@@ -9,6 +9,16 @@
   var nextTimer = null;
   var inflight = {};
 
+  // ===== Web Push (opsional) =====
+  // Isi dengan URL Cloudflare Worker setelah deploy, contoh: "https://bloom-push.namamu.workers.dev"
+  // Dibiarkan kosong = push mati, Bloom memakai pengingat lokal saja.
+  var PUSH_WORKER = "https://bloom-push.izlmiaszki.workers.dev";
+  var PUSH_ID_KEY = "bloom_push_id";
+  var pushSig = "";        // tanda daftar pengingat yang terakhir berhasil disinkronkan
+  var pushBusy = false;
+  var pushFailedAt = 0;
+  var pushVapidChecked = false;
+
   function supported() { return typeof window !== "undefined" && "Notification" in window; }
   function permission() { return supported() ? Notification.permission : "unsupported"; }
   function requestPermission() {
@@ -98,6 +108,108 @@
     else if (p === "unsupported") { button.textContent = "Unavailable"; button.disabled = true; detail.textContent = "This browser does not support notifications."; }
     else { button.textContent = "Enable"; button.disabled = false; detail.textContent = "Allow notifications for tasks with a scheduled time."; }
   }
+
+  // ---------- Web Push client ----------
+  function pushCapable() {
+    return !!PUSH_WORKER && supported() && "serviceWorker" in navigator && "PushManager" in window && Notification.permission === "granted";
+  }
+  // "off" | "pending" | "ok" | "failed"
+  function pushState() {
+    if (!pushCapable()) return "off";
+    if (pushSig) return "ok";
+    return pushFailedAt ? "failed" : "pending";
+  }
+  function pushId() {
+    var id = "";
+    try { id = localStorage.getItem(PUSH_ID_KEY) || ""; } catch (e) {}
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem(PUSH_ID_KEY, id); } catch (e) {}
+    }
+    return id;
+  }
+  function keyToBytes(b64) {
+    b64 = b64.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function sameBytes(buf, bytes) {
+    if (!buf) return false;
+    var a = new Uint8Array(buf);
+    if (a.length !== bytes.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== bytes[i]) return false;
+    return true;
+  }
+  function ensurePushSubscription(reg) {
+    return fetch(PUSH_WORKER + "/vapid").then(function (r) {
+      if (!r.ok) throw new Error("vapid " + r.status);
+      return r.json();
+    }).then(function (j) {
+      var keyBytes = keyToBytes(j.key);
+      return reg.pushManager.getSubscription().then(function (sub) {
+        // Kalau kunci server berubah (mis. database di-reset), langganan lama harus dibuat ulang.
+        if (sub && !pushVapidChecked && !sameBytes(sub.options && sub.options.applicationServerKey, keyBytes)) {
+          return sub.unsubscribe().then(function () { return null; });
+        }
+        return sub;
+      }).then(function (sub) {
+        pushVapidChecked = true;
+        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
+      });
+    });
+  }
+  function buildReminders() {
+    var out = [];
+    var tasks;
+    try { tasks = getTasks(); } catch (e) { return out; }
+    if (!Array.isArray(tasks)) return out;
+    var nowMs = Date.now();
+    var base = new Date();
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      var ds = localDate(d);
+      tasks.forEach(function (t) {
+        if (!t || !t.id || !t.time || !occursOn(t, ds) || isDone(t, ds)) return;
+        var p = String(t.time).split(":");
+        if (p.length < 2) return;
+        var ts = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(p[0]), Number(p[1]), 0, 0).getTime();
+        if (isNaN(ts) || ts < nowMs - CATCHUP_MS) return;
+        out.push({ k: String(t.id) + "@" + ds, ts: ts, text: t.text || "A task is due now." });
+      });
+    }
+    out.sort(function (a, b) { return a.ts - b.ts; });
+    return out.slice(0, 200);
+  }
+  function syncPush() {
+    if (!pushCapable() || pushBusy) return;
+    if (pushFailedAt && Date.now() - pushFailedAt < 60 * 1000) return; // jangan menghujani server saat gagal
+    var list = buildReminders();
+    var sig = JSON.stringify(list);
+    if (sig === pushSig) return;
+    pushBusy = true;
+    swRegistration().then(function (reg) {
+      if (!reg || !reg.pushManager) throw new Error("push unavailable");
+      return ensurePushSubscription(reg).then(function (sub) {
+        var cfgWrite = window.caches ? caches.open("bloom-cfg").then(function (c) {
+          return c.put(new URL("cfg.json", reg.scope).href, new Response(JSON.stringify({ worker: PUSH_WORKER, id: pushId() }), { headers: { "Content-Type": "application/json" } }));
+        }) : Promise.resolve();
+        return cfgWrite.then(function () {
+          return fetch(PUSH_WORKER + "/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: pushId(), subscription: sub.toJSON(), reminders: list })
+          });
+        });
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("sync " + r.status);
+      pushSig = sig; pushFailedAt = 0;
+    }).catch(function () {
+      pushFailedAt = Date.now();
+    }).then(function () { pushBusy = false; });
+  }
   function checkPlanReminders() {
     if (!supported() || Notification.permission !== "granted") return;
     if (typeof getTasks !== "function" || typeof occursOn !== "function" || typeof isDone !== "function") return;
@@ -107,6 +219,9 @@
     try { tasks = getTasks(); } catch (e) { return; }
     if (!Array.isArray(tasks)) return;
     var sent = readSent();
+    // Kalau push aktif, push yang mengurus pengingat terlewat; lokal hanya untuk yang tepat waktu.
+    var st = pushState();
+    var maxAge = (st === "ok" || st === "pending") ? 90 * 1000 : CATCHUP_MS;
     var nextDue = null; // waktu (ms) tugas berikutnya yang belum jatuh tempo, untuk timer presisi
     tasks.forEach(function (task) {
       if (!task || !task.id || !task.time || isDone(task, today) || !occursOn(task, today)) return;
@@ -117,7 +232,7 @@
       var key = String(task.id) + "@" + today;
       if (sent[key] || inflight[key]) return;
       if (age < 0) { if (nextDue === null || due.getTime() < nextDue) nextDue = due.getTime(); return; }
-      if (age > CATCHUP_MS) return;
+      if (age > maxAge) return;
       // Tandai terkirim HANYA setelah notifikasi benar-benar tampil, supaya yang gagal dicoba lagi.
       inflight[key] = true; // cegah pengiriman dobel selagi notifikasi sedang ditampilkan
       var late = age > 60 * 1000;
@@ -132,6 +247,7 @@
       });
     });
     scheduleNext(nextDue, now.getTime());
+    syncPush();
   }
   // Timer tepat waktu ke tugas berikutnya (selain interval 15 detik), karena interval
   // sering ditunda browser saat tab/app di latar belakang.
