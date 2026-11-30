@@ -89,6 +89,16 @@
     <h1 class="greeting">My Plan</h1>
     <p class="subtitle">Small actions, bigger direction.</p>
 
+    <section class="card" id="plan-reminder-control" style="margin-top:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="min-width:0">
+          <strong>Task reminders</strong>
+          <div class="small" id="plan-reminder-status">Allow notifications for tasks with a scheduled time.</div>
+        </div>
+        <button class="linkbtn" type="button" id="plan-reminder-enable">Enable</button>
+      </div>
+    </section>
+
     <div class="chips" id="views">
       <button class="chip active" data-v="daily">Daily</button>
       <button class="chip" data-v="calendar">Calendar</button>
@@ -255,6 +265,7 @@
   <script src="money.js"></script>
   <script src="memory.js"></script>
   <script src="film.js"></script>
+  <script src="notifications.js"></script>
   <script src="study.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
