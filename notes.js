@@ -183,8 +183,8 @@
     render();
   });
 
-  $("#nt-delete").addEventListener("click", function () {
-    if (!confirm("Hapus catatan ini?")) return;
+  $("#nt-delete").addEventListener("click", async function () {
+    if (!(await bloomConfirm("Catatan ini akan dihapus.", { title: "Hapus catatan?" }))) return;
     saveNotes(loadNotes().filter(function (x) { return x.id !== editingId; }));
     closeEditor();
     render();
