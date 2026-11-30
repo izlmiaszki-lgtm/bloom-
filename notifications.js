@@ -3,8 +3,11 @@
   "use strict";
   var ICON = "./bloom-app-icon-192.png";
   var SENT_KEY = "bloom_plan_reminders_sent";
-  var GRACE_MS = 2 * 60 * 1000;
+  var CATCHUP_MS = 3 * 60 * 60 * 1000; // reminder yang terlewat masih dikirim sampai 3 jam setelah waktunya
   var CHECK_MS = 15 * 1000;
+  var SW_WAIT_MS = 2500;
+  var nextTimer = null;
+  var inflight = {};
 
   function supported() { return typeof window !== "undefined" && "Notification" in window; }
   function permission() { return supported() ? Notification.permission : "unsupported"; }
@@ -13,20 +16,28 @@
     if (Notification.permission === "granted" || Notification.permission === "denied") return Promise.resolve(Notification.permission);
     return Notification.requestPermission();
   }
+  function swRegistration() {
+    if (!navigator.serviceWorker) return Promise.resolve(null);
+    // serviceWorker.ready bisa menggantung selamanya kalau SW belum/tidak terdaftar,
+    // jadi dibatasi waktu supaya notifikasi tidak pernah "hilang diam-diam".
+    var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, SW_WAIT_MS); });
+    var ready = navigator.serviceWorker.getRegistration().then(function (reg) {
+      return reg || navigator.serviceWorker.ready;
+    }).catch(function () { return null; });
+    return Promise.race([ready, timeout]);
+  }
   function show(title, body, options) {
     options = options || {};
     if (!supported() || Notification.permission !== "granted") return Promise.resolve(false);
     var opts = { body: body || "", icon: ICON, badge: ICON, tag: options.tag || undefined, data: options.data || { url: "./" }, renotify: !!options.renotify };
-    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-      return navigator.serviceWorker.ready.then(function (reg) {
-        if (!reg || !reg.showNotification) throw new Error("Service worker notifications unavailable");
+    return swRegistration().then(function (reg) {
+      if (reg && reg.showNotification) {
         return reg.showNotification(title || "Bloom", opts).then(function () { return true; });
-      }).catch(function () {
-        try { new Notification(title || "Bloom", opts); return true; } catch (e) { return false; }
-      });
-    }
-    try { new Notification(title || "Bloom", opts); return Promise.resolve(true); }
-    catch (e) { return Promise.resolve(false); }
+      }
+      throw new Error("no service worker");
+    }).catch(function () {
+      try { new Notification(title || "Bloom", opts); return true; } catch (e) { return false; }
+    });
   }
   window.BloomNotify = { supported: supported, permission: permission, requestPermission: requestPermission, show: show };
 
@@ -96,24 +107,40 @@
     try { tasks = getTasks(); } catch (e) { return; }
     if (!Array.isArray(tasks)) return;
     var sent = readSent();
-    var changed = false;
+    var nextDue = null; // waktu (ms) tugas berikutnya yang belum jatuh tempo, untuk timer presisi
     tasks.forEach(function (task) {
       if (!task || !task.id || !task.time || isDone(task, today) || !occursOn(task, today)) return;
       var parts = String(task.time).split(":");
       if (parts.length < 2) return;
       var due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0]), Number(parts[1]), 0, 0);
       var age = now.getTime() - due.getTime();
-      if (age < 0 || age > GRACE_MS) return;
       var key = String(task.id) + "@" + today;
-      if (sent[key]) return;
-      sent[key] = now.getTime(); changed = true;
-      show("Bloom · Task reminder", task.text || "A task is due now.", { tag: "bloom-task-" + key, data: { url: "./" } });
+      if (sent[key] || inflight[key]) return;
+      if (age < 0) { if (nextDue === null || due.getTime() < nextDue) nextDue = due.getTime(); return; }
+      if (age > CATCHUP_MS) return;
+      // Tandai terkirim HANYA setelah notifikasi benar-benar tampil, supaya yang gagal dicoba lagi.
+      inflight[key] = true; // cegah pengiriman dobel selagi notifikasi sedang ditampilkan
+      var late = age > 60 * 1000;
+      var body = (task.text || "A task is due now.") + (late ? " (scheduled " + task.time + ")" : "");
+      show("Bloom · Task reminder", body, { tag: "bloom-task-" + key, data: { url: "./" } }).then(function (ok) {
+        delete inflight[key];
+        var fresh = readSent();
+        if (ok) fresh[key] = Date.now(); else delete fresh[key];
+        var cutoff = Date.now() - 45 * 24 * 60 * 60 * 1000;
+        Object.keys(fresh).forEach(function (k) { if (Number(fresh[k]) > 0 && Number(fresh[k]) < cutoff) delete fresh[k]; });
+        saveSent(fresh);
+      });
     });
-    if (changed) {
-      var cutoff = now.getTime() - 45 * 24 * 60 * 60 * 1000;
-      Object.keys(sent).forEach(function (key) { if (Number(sent[key]) < cutoff) delete sent[key]; });
-      saveSent(sent);
-    }
+    scheduleNext(nextDue, now.getTime());
+  }
+  // Timer tepat waktu ke tugas berikutnya (selain interval 15 detik), karena interval
+  // sering ditunda browser saat tab/app di latar belakang.
+  function scheduleNext(dueMs, nowMs) {
+    if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+    if (dueMs === null) return;
+    var delay = Math.max(0, dueMs - nowMs) + 500;
+    if (delay > 2147483000) return;
+    nextTimer = setTimeout(checkPlanReminders, delay);
   }
   function start() {
     ensureReminderControl();
@@ -122,6 +149,10 @@
     window.setInterval(checkPlanReminders, CHECK_MS);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { updateReminderControl(); checkPlanReminders(); } });
     window.addEventListener("focus", checkPlanReminders);
+    window.addEventListener("pageshow", checkPlanReminders);
+    window.addEventListener("online", checkPlanReminders);
+    // Cek ulang kalau tugas diubah/ditambah (localStorage berubah di tab lain).
+    window.addEventListener("storage", function (e) { if (!e.key || e.key === "bloom_tasks") checkPlanReminders(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
