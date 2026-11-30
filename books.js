@@ -445,8 +445,8 @@
     wrap.appendChild(row);
 
     if (cur) {
-      wrap.appendChild(btn("linkbtn bk-del", "Remove this book", function () {
-        if (!confirm("Remove this book from your library?")) return;
+      wrap.appendChild(btn("linkbtn bk-del", "Remove this book", async function () {
+        if (!(await bloomConfirm("Buku ini akan dihapus dari perpustakaanmu.", { title: "Hapus buku?" }))) return;
         saveBooks(loadBooks().filter(function (b) { return b.id !== cur.id; }));
         closeSheet();
         refresh();
