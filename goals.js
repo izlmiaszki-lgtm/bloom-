@@ -354,8 +354,8 @@
     var ed1 = el("button", "gl-link", "Edit");
     ed1.addEventListener("click", function () { openEditor({ goal: g }); });
     var del = el("button", "gl-link gl-del", "Delete");
-    del.addEventListener("click", function () {
-      if (!confirm("Delete this goal? Linked goals and tasks stay, just unlinked.")) return;
+    del.addEventListener("click", async function () {
+      if (!(await bloomConfirm("Tujuan yang terhubung dan tugasnya akan tetap ada, tetapi tidak lagi terhubung.", { title: "Hapus tujuan?" }))) return;
       var list = loadG().filter(function (x) { return x.id !== g.id; });
       list.forEach(function (x) { if (x.parentId === g.id) x.parentId = null; });
       saveG(list);
